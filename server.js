@@ -19,7 +19,7 @@ app.use('/agenda-pro',express.static(path.join(__dirname,'public'),{index:'index
 app.use((req,res)=>res.sendStatus(404));
 app.use((err,req,res,next)=>{if(res.headersSent)return next(err);res.sendStatus(err.status===413?413:err.status===400?400:500)});
 if(require.main===module){
- const port=Number(process.env.PORT||3000),host=process.env.HOST||'127.0.0.1';
+ const port=Number(process.env.PORT||3000),host=process.env.HOST||'0.0.0.0';
  app.listen(port,host,()=>console.log('EA Técnico Pro: http://'+host+':'+port));
 }
 module.exports=app;

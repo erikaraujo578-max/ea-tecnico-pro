@@ -10,23 +10,40 @@ Sistema gratuito de gestão de assistência técnica e ordens de serviço, com h
 - Agenda, catálogo de serviços, peças e estoque, financeiro, checklist e fotos.
 - Impressão de OS e recibos, exportação CSV pelo navegador.
 
-## Instalar em seu servidor ou painel (aaPanel, VPS ou similar)
+## Instalação rápida — copie e cole
 
-Requisitos: Node.js 20 ou superior, npm, um domínio com HTTPS para acesso remoto e GPS.
+Requisitos: Node.js 20 ou superior, npm e Git. Em um terminal Linux, VPS, aaPanel ou Termux, execute:
 
-1. Baixe o ZIP pelo botão **Code > Download ZIP** do GitHub e extraia em um diretório privado do servidor (não no diretório público do site).
-2. Abra o terminal na pasta extraída e execute:
-
-~~~sh
-npm ci
-npm start
+~~~bash
+git clone https://github.com/erikaraujo578-max/ea-tecnico-pro.git && cd ea-tecnico-pro && npm ci && npm start
 ~~~
 
-3. Acesse http://localhost:3000 no próprio servidor. Para acesso externo, crie um proxy reverso no painel apontando para **http://127.0.0.1:3000**, e configure HTTPS. O proxy deve encaminhar o domínio inteiro, incluindo /agenda-pro e /prumo/api.
-4. Em um painel Node.js, configure a pasta do projeto, o comando de inicialização npm start e a porta 3000. Ative reinício automático no gerenciador de processos do painel.
-5. Abra o domínio e clique em **Criar nova equipe**. Guarde a chave de acesso exibida em Minha empresa. Use a mesma chave em outros dispositivos da equipe.
+O servidor inicia automaticamente em **0.0.0.0:3000**, sem precisar alterar nenhum arquivo. Acesse pelo IP do servidor na rede, na porta 3000, ou por http://localhost:3000 no próprio servidor. O terminal deve permanecer aberto, a menos que você utilize um gerenciador de processos.
 
-Variáveis opcionais: PORT (padrão 3000), HOST (padrão 127.0.0.1), DATA_DIR (padrão data/ dentro do projeto). Em um ambiente de contêiner, configure HOST=0.0.0.0 e mantenha os dados em volume persistente.
+Se preferir baixar o ZIP, extraia-o em um diretório privado e execute dentro da pasta:
+
+~~~bash
+npm ci && npm start
+~~~
+
+## Instalação pelo aaPanel
+
+1. Instale o Node.js 20 ou superior no painel.
+2. Baixe ou clone o projeto em um diretório privado (fora da raiz pública do site).
+3. No gerenciador de projetos Node.js, selecione a pasta, instale as dependências com npm ci e configure o comando npm start e a porta 3000.
+4. Ative inicialização automática e reinício em caso de falha no gerenciador de processos.
+5. Crie um domínio com proxy reverso para http://127.0.0.1:3000. Encaminhe todo o domínio, incluindo /agenda-pro e /prumo/api. Configure HTTPS.
+6. Abra o domínio e clique em **Criar nova equipe**. Guarde a chave de acesso em Minha empresa.
+
+### Configuração opcional
+
+PORT (padrão 3000), HOST (padrão 0.0.0.0), DATA_DIR (padrão data/ dentro do projeto). Por exemplo, para usar outra porta:
+
+~~~bash
+PORT=8080 npm start
+~~~
+
+**Segurança:** 0.0.0.0 escuta em todas as interfaces IPv4. Em produção, mantenha a porta 3000 bloqueada para a internet no firewall e publique apenas o domínio HTTPS pelo proxy reverso. Alternativamente, use HOST=127.0.0.1 npm start para acesso somente pelo proxy local. GPS no navegador remoto exige HTTPS e permissão do usuário. Não execute o serviço como root.
 
 ## Dados e segurança
 
