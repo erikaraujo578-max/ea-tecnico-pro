@@ -1,0 +1,104 @@
+'use strict';
+const legacyStatus={'Aberta':'Pendente','Em execução':'Em andamento','Aguardando cliente':'Aguardando aprovação','Concluída':'Concluído','Cancelada':'Cancelado'};
+const statusOf=s=>legacyStatus[s]||s;
+const statusColor=s=>['Pendente','Aguardando aprovação','Agendada'].includes(statusOf(s))?'orange':['Concluído','Garantia'].includes(statusOf(s))?'green':statusOf(s)==='Cancelado'?'red':'blue';
+const orderNumber=r=>String(r.id)+'-'+String(r.criado||r.data||today()).slice(0,4);
+const section=(name,inside,open=true)=>'<details class="ordersection" '+(open?'open':'')+'><summary>'+esc(name)+'<span class="collapseMark">⌃</span></summary><div class="sectionbody">'+inside+'</div></details>';
+let orderTab='status',items=[],checks=[],orderDraft=false;
+const oldRender=render,oldEdit=edit,oldSwitch=switchPage,oldAction=action;
+function setTheme(light){document.body.classList.toggle('dark',!light);localStorage.setItem('eaTheme',light?'light':'dark')}
+setTheme(localStorage.getItem('eaTheme')==='light');
+$('themeToggle').onclick=()=>setTheme(document.body.classList.contains('dark'));
+function menuOpen(value){document.querySelector('aside').classList.toggle('open',value);$('shade').hidden=!value}
+$('menu').onclick=()=>menuOpen(true);$('closeMenu').onclick=$('shade').onclick=()=>menuOpen(false);
+$('nav').innerHTML=[0,1,8,5,2,4,7,3,9,6].map(i=>'<button data-page="'+i+'">'+svg(i<8?i:1)+esc(({4:'Peças e estoque',8:'Documentos',9:'Checklists'})[i]||pages[i])+'<span class="chevron">›</span></button>').join('');
+pages[8]='Documentos';pages[9]='Checklists';
+$('bottom').innerHTML=[0,1,2,3,5].map(i=>'<button data-page="'+i+'">'+svg(i)+'<span>'+({0:'Início',1:'Pedidos',2:'Agenda',3:'Clientes',5:'Gestão'})[i]+'</span></button>').join('');
+$('quickOrder').onclick=()=>edit('os',{data:today(),situacao:'Pendente',prioridade:'Normal'});
+switchPage=function(i){menuOpen(false);orderTab='status';oldSwitch(i)};
+function statusRows(){return '<div class="statuslist">'+stages.map(s=>'<button data-action="group" data-id="'+esc(s)+'"><span class="dot '+statusColor(s)+'"></span><b>'+esc(s)+'</b><span class="count">'+rows.filter(r=>statusOf(r.situacao)===s).length+'</span><span class="chevron">›</span></button>').join('')+'</div>'}
+function orderCards(list){return list.length?'<div class="ordercards">'+list.map(r=>'<button class="ordercard" data-action="os" data-id="'+r.id+'"><span class="statusline"><span class="dot '+statusColor(r.situacao)+'"></span>'+esc(statusOf(r.situacao))+'</span><b>'+esc(r.cliente)+'</b><small>Pedido n. '+esc(orderNumber(r))+'</small><small>Criado em '+date(r.criado||r.data)+'</small><div class="ordercardfoot"><span>'+esc(r.referencia||r.equipamento||r.servico)+'</span><strong>'+br(r.valor)+'</strong></div></button>').join('')+'</div>':'<div class="empty">Nenhum pedido encontrado.</div>'}
+drawOrders=function(){if(!$('orderList'))return;const list=rows.filter(r=>(!day||r.data===day)&&(!filter||statusOf(r.situacao)===filter)&&[r.id,r.cliente,r.servico,r.tecnico,r.equipamento,r.referencia,r.contato].join(' ').toLowerCase().includes(query.toLowerCase())).sort((a,b)=>page===2?((a.data||'9999')+' '+(a.inicio||'')).localeCompare((b.data||'9999')+' '+(b.inicio||'')):b.id-a.id);$('orderList').innerHTML=orderCards(list)};
+render=function(){
+ if(page!==1&&page!==8&&page!==9)oldRender();
+ $('pageTitle').textContent=page===1&&orderTab==='group'?'Pedidos · '+filter:pages[page];
+ $('companyMenu').textContent=ws.empresa.nome||'Minha empresa';
+ $('fixedAction').hidden=![0,1].includes(page);
+ $('quickOrder').textContent=page===1?'Novo pedido':'Criar novo pedido';
+ $('bottom').hidden=false;
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',+b.dataset.page===page));
+ if(page===0){
+ const t=totals(),active=rows.filter(r=>!['Concluído','Cancelado'].includes(statusOf(r.situacao)));
+ $('content').innerHTML='<div class="welcome"><div><small>EA TÉCNICO PRO</small><h2>'+esc(ws.empresa.nome||'Sua assistência técnica')+'</h2><p>'+active.filter(r=>r.data===today()).length+' atendimentos para hoje · '+active.length+' pedidos ativos</p></div>'+svg(2)+'</div><div class="quickgrid mainTiles">'+shortcut('Pedidos','',1,'page1','purple')+shortcut('Agenda','',2,'page2','blue')+shortcut('Financeiro','',5,'page5','green')+shortcut('Clientes','',3,'page3','amber')+shortcut('Peças & estoque','',4,'page4','blue')+shortcut('Serviços','',7,'page7','blue')+'</div><h2 class="sectiontitle">ATALHOS</h2><div class="shortcutsStrip">'+shortcut('Criar novo pedido','',1,'new','purple')+shortcut('Novo recebimento','',5,'receive','green')+shortcut('Novo compromisso','',2,'schedule','blue')+shortcut('Novo custo','',5,'expense','green')+'</div><h2 class="sectiontitle">RESUMO</h2><div class="cards">'+card('Em andamento',active.length,1)+card('Recebido',br(t.income),5)+card('A receber',br(t.pending),5)+card('Saldo',br(t.income-t.cost),5)+'</div>'+panel('Últimos pedidos',orderCards([...rows].sort((a,b)=>b.id-a.id).slice(0,5)));
+ }
+ if(page===1){
+ const tabs='<div class="ordertabs"><button class="'+(orderTab==='all'?'selected':'')+'" data-action="allorders">Todos os pedidos</button><button class="'+(orderTab==='status'?'selected':'')+'" data-action="bystatus">Pedidos por status</button></div>';
+ $('content').innerHTML=(orderTab==='group'?'<div class="toolbar">'+button('‹ Voltar aos status','bystatus')+'</div>':tabs)+(orderTab==='status'?statusRows():'<div class="searchbox"><input id="search" placeholder="Buscar '+esc(filter||'pedidos')+'" value="'+esc(query)+'"></div><div id="orderList"></div>');
+ if(orderTab!=='status'){drawOrders();$('search').oninput=e=>{query=e.target.value;drawOrders()}}
+ }
+ if(page===8)$('content').innerHTML=panel('Documentos de pedidos',orderCards([...rows].sort((a,b)=>b.id-a.id)));
+ if(page===9)$('content').innerHTML=panel('Checklists dos pedidos',orderCards(rows.filter(r=>r.checklist?.length)))+panel('Criar checklist','<p>Abra ou crie um pedido para adicionar e marcar itens do checklist.</p>'+button('Novo pedido','new'));
+};
+forms.os.push(f('referencia','Referência'),f('condicoes','Condições de pagamento'),f('informacoes','Informações adicionais','textarea'),f('relatorio','Relatório técnico','textarea'));
+function itemLine(i,index){return '<div class="itemrow"><div><b>'+esc(i.nome)+'</b><small>'+i.quantidade+' × '+br(i.precoCentavos/100)+'</small></div><strong>'+br(Math.round(i.quantidade*i.precoCentavos)/100)+'</strong><button type="button" data-order="removeitem" data-index="'+index+'" aria-label="Remover item">×</button></div>'}
+function refreshItems(){for(const type of ['Serviços','Peças','Frete','Outras taxas']){const el=$('items'+type);if(el)el.innerHTML=items.map((i,n)=>i.tipo===type?itemLine(i,n):'').join('')}const total=items.reduce((s,i)=>s+Math.round(i.quantidade*i.precoCentavos),0);$('orderTotal').textContent=br(items.length?total/100:Number($('editor').elements.valor.value||0));$('editor').elements.valor.readOnly=items.length>0;if(items.length)$('editor').elements.valor.value=(total/100).toFixed(2)}
+function refreshChecks(){$('checkList').innerHTML=checks.map((i,n)=>'<div class="checkrow"><label><input type="checkbox" data-check="'+n+'" '+(i.feito?'checked':'')+'>'+esc(i.texto)+'</label><button type="button" data-order="removecheck" data-index="'+n+'">×</button></div>').join('')}
+function addItemEditor(type){
+ const source=type==='Serviços'?ws.servicos||[]:type==='Peças'?ws.estoque||[]:[];
+ $('itemEntry').hidden=false;$('itemEntry').dataset.type=type;
+ $('itemEntry').innerHTML='<h3>Adicionar '+esc(type.toLowerCase())+'</h3>'+(source.length?'<label>Catálogo<select id="catalogItem"><option value="">Digitar manualmente</option>'+source.map((r,i)=>'<option value="'+i+'">'+esc(r.nome)+' · '+br(r.preco)+'</option>').join('')+'</select></label>':'')+'<label>Descrição<input id="itemName" maxlength="160"></label><div class="formgrid"><label>Quantidade<input id="itemQty" type="number" min=".01" step=".01" value="1"></label><label>Preço unitário<input id="itemPrice" type="number" min="0" step=".01" value="0"></label></div><div class="toolbar"><button type="button" data-order="cancelitem">Cancelar</button><button type="button" class="primary" data-order="saveitem">Adicionar</button></div><p id="itemError"></p>';
+ if(source.length)$('catalogItem').onchange=e=>{if(e.target.value==='')return;const r=source[+e.target.value];$('itemName').value=r.nome;$('itemPrice').value=r.preco||0};
+ $('itemEntry').scrollIntoView({block:'nearest'});
+}
+function orderPayload(){if(!orderDraft)return {};return {itens:items,checklist:checks}}
+edit=function(k,r={}){
+ if(!r)return;
+ orderDraft=k==='os';if(orderDraft)r={...r,situacao:statusOf(r.situacao)||'Pendente'};
+ oldEdit(k,r);
+ $('dialog').classList.toggle('orderEditor',orderDraft);
+ $('save').textContent=orderDraft?'Salvar pedido':'Salvar';
+ $('editor').noValidate=false;
+ if(!orderDraft){$('fields').className='formgrid';return;}
+ items=JSON.parse(JSON.stringify(r.itens||[]));checks=JSON.parse(JSON.stringify(r.checklist||[]));
+ $('formTitle').textContent='Pedido';
+ const labels={};for(const el of $('fields').querySelectorAll('label')){const field=el.querySelector('[name]');labels[field.name]=el.outerHTML}
+ const fields=(...names)=>'<div class="formgrid">'+names.map(n=>labels[n]||'').join('')+'</div>';
+ const add=(label,type,i)=>'<button type="button" class="addrow" data-order="additem" data-type="'+esc(type)+'">'+svg(i)+'<span>'+esc(label)+'</span><span class="plus">+</span></button><div id="items'+esc(type)+'"></div>';
+ $('fields').className='orderfields';
+ $('fields').innerHTML='<div class="orderHeading"><strong>'+(r.id?'Pedido n. '+esc(orderNumber(r)):'Novo pedido')+'</strong><small>'+date(r.criado||today())+'</small></div><label>Selecione um cliente do cadastro<select id="selectClient"><option value="">Selecionar / digitar novo cliente</option>'+ws.clientes.map((c,i)=>'<option value="'+i+'">'+esc(c.nome)+'</option>').join('')+'</select></label>'+fields('cliente','contato','endereco','referencia')+section('Informações básicas',fields('tipo','situacao','nota','prioridade'))+section('Compromissos',fields('tecnico','data','inicio','fim'))+section('Checklists','<div id="checkList"></div><div class="toolbar"><input id="checkText" placeholder="Novo item do checklist" maxlength="160"><button type="button" data-order="addcheck">Adicionar</button></div>')+section('Pedido',add('Serviços','Serviços',7)+add('Peças','Peças',4)+add('Frete','Frete',2)+add('Outras taxas','Outras taxas',5)+'<div id="itemEntry" hidden></div>'+fields('servico','valor')+'<div class="orderTotal">Total <strong id="orderTotal"></strong></div>')+section('Detalhes',fields('condicoes','pagamento','recebido','custo','informacoes','garantia','relatorio'))+section('Equipamento e diagnóstico',fields('equipamento','marca','modelo','serie','defeito','diagnostico','pecas'),false);
+ $('editor').elements.servico.required=false;
+ $('selectClient').onchange=e=>{if(e.target.value==='')return;const c=ws.clientes[+e.target.value];for(const n of ['cliente','contato','endereco'])$('editor').elements[n].value=c[n==='cliente'?'nome':n]||''};
+ $('editor').elements.valor.oninput=refreshItems;
+ refreshItems();refreshChecks();
+};
+$('fields').onclick=e=>{const b=e.target.closest('[data-order]');if(!b)return;const a=b.dataset.order,index=+b.dataset.index;if(a==='additem')addItemEditor(b.dataset.type);else if(a==='cancelitem')$('itemEntry').hidden=true;else if(a==='saveitem'){const name=$('itemName').value.trim(),q=Number($('itemQty').value),p=Number($('itemPrice').value);if(!name||!Number.isFinite(q)||q<=0||q>100000||!Number.isFinite(p)||p<0||p>999999.99||items.length>=40){$('itemError').textContent='Confira descrição, quantidade e preço (máximo 40 itens).';return}items.push({tipo:$('itemEntry').dataset.type,nome:name,quantidade:q,precoCentavos:Math.round(p*100)});$('itemEntry').hidden=true;refreshItems()}else if(a==='removeitem'){items.splice(index,1);if(!items.length)$('editor').elements.valor.value='0';refreshItems()}else if(a==='addcheck'){const t=$('checkText').value.trim();if(t&&checks.length<40){checks.push({texto:t,feito:false});$('checkText').value='';refreshChecks()}}else if(a==='removecheck'){checks.splice(index,1);refreshChecks()}};
+$('fields').onchange=e=>{if(e.target.hasAttribute('data-check'))checks[+e.target.dataset.check].feito=e.target.checked};
+const oldSubmit=$('editor').onsubmit;
+$('editor').onsubmit=async e=>{if(orderDraft&&!$('itemEntry').hidden){e.preventDefault();$('error').textContent='Conclua ou cancele a inclusão do item antes de salvar.';return}await oldSubmit(e)};
+action=async function(e){const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,id=b.dataset.id;
+ if(['group','allorders','bystatus','receive'].includes(a)){e.preventDefault();if(a==='receive'){switchPage(5);return}orderTab=a==='group'?'group':a==='allorders'?'all':'status';filter=a==='group'?id:'';query='';render();return}
+ await oldAction(e)
+};
+$('content').onclick=action;$('extra').onclick=action;
+const oldPrint=printOrder;
+printOrder=function(receipt){const r=editing,c=ws.empresa;if(receipt||!r.itens?.length)return oldPrint(receipt);$('print').innerHTML='<h1>'+esc(c.nome||'EA Técnico Pro')+'</h1><p>'+esc(c.documento)+' · '+esc(c.contato)+'</p><h2>'+esc(r.tipo||'Ordem de serviço')+' #'+esc(orderNumber(r))+'</h2><p>Cliente: '+esc(r.cliente)+' · '+esc(r.contato)+'</p><p>Referência: '+esc(r.referencia)+'<br>Equipamento: '+esc([r.equipamento,r.marca,r.modelo].filter(Boolean).join(' '))+'</p>'+table(['Item','Quantidade','Unitário','Subtotal'],r.itens.map(i=>[esc(i.nome),esc(i.quantidade),br(i.precoCentavos/100),br(Math.round(i.quantidade*i.precoCentavos)/100)]))+'<h3>Total: '+br(r.valor)+'</h3><p>Pagamento: '+esc(r.condicoes)+' '+esc(r.pagamento)+'</p><p>Relatório: '+esc(r.relatorio||r.diagnostico)+'</p><p>Garantia: '+esc(r.garantia||c.garantia)+'</p><p>'+esc(r.informacoes)+'</p><br>________________________________<br>Assinatura';if(window.EATecnico&&window.EATecnico.print)window.EATecnico.print();else window.print()};
+if(key)enter().catch(e=>{$('loginMsg').textContent=e.message});
+
+let photoUrls=[],photoEpoch=0;
+function clearPhotos(){photoEpoch++;for(const u of photoUrls)URL.revokeObjectURL(u);photoUrls=[]}
+async function loadPhotos(id){
+ clearPhotos();const epoch=photoEpoch,box=$('photoList');if(!box)return;
+ try{const names=await api('fotos/'+id);if(epoch!==photoEpoch)return;box.replaceChildren();
+ for(const n of names){const res=await fetch('/prumo/api/fotos/'+id+'/'+n,{headers:{Authorization:'Bearer '+key}});if(!res.ok)throw Error('Não foi possível abrir a foto.');const blob=await res.blob();if(epoch!==photoEpoch)return;const u=await new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=reject;fr.readAsDataURL(blob)});if(epoch!==photoEpoch)return;const div=document.createElement('div'),img=document.createElement('img'),btn=document.createElement('button');img.src=u;img.alt='Foto do pedido';btn.type='button';btn.textContent='Excluir foto';btn.onclick=async()=>{if(!confirm('Excluir esta foto?'))return;const r=await fetch('/prumo/api/fotos/'+id+'/'+n,{method:'DELETE',headers:{Authorization:'Bearer '+key}});if(r.ok)loadPhotos(id);else $('photoError').textContent='Não foi possível excluir.'};div.append(img,btn);box.append(div)}
+ if(!names.length)box.textContent='Nenhuma foto anexada.';
+ }catch(e){if(epoch===photoEpoch)$('photoError').textContent=e.message}
+}
+async function uploadPhoto(file,id){if(!file)return;const epoch=photoEpoch,err=$('photoError'),input=$('photoInput');input.disabled=true;err.textContent='Enviando foto…';try{
+ if(file.size>20*1024*1024)throw Error('Escolha uma imagem de até 20 MB.');
+ const bitmap=await createImageBitmap(file),scale=Math.min(1,1400/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.8));if(!blob||blob.size>2*1024*1024)throw Error('Imagem grande demais.');
+ const r=await fetch('/prumo/api/fotos/'+id,{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'image/jpeg'},body:blob});if(!r.ok)throw Error(r.status===413?'Limite de oito fotos por pedido.':'Falha ao enviar foto ('+r.status+').');if(epoch===photoEpoch){err.textContent='';await loadPhotos(id)}
+ }catch(e){if(epoch===photoEpoch)err.textContent=e.message}finally{input.disabled=false;input.value=''}}
+const editWithItems=edit;
+edit=function(k,r={}){clearPhotos();editWithItems(k,r);if(k!=='os')return;const wrap=document.createElement('div');wrap.innerHTML=section('Fotos',r.id?'<label class="photolabel">Inserir foto<input type="file" id="photoInput" accept="image/*"></label><div id="photoList" class="photogrid"></div><p id="photoError" role="status"></p>':'<p>Salve o pedido primeiro para anexar fotos.</p>');$('fields').append(wrap);if(r.id){$('photoInput').onchange=e=>uploadPhoto(e.target.files[0],r.id);if(window.EATecnico){$('photoInput').disabled=true;$('photoError').textContent='Para anexar fotos, abra o site no navegador.'}loadPhotos(r.id)}};
+$('dialog').addEventListener('close',clearPhotos);
+
