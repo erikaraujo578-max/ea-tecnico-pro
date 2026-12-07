@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='ea-tecnico-os-static-v54';
-const STATIC=['/os/offline.html','/os/icon-192.png','/os/icon-512.png','/os/icon-180.png','/os/logo.svg','/os/style.css?v=54'];
+const CACHE='ea-tecnico-os-static-v55';
+const STATIC=['/os/offline.html','/os/icon-192.png','/os/icon-512.png','/os/icon-180.png','/os/logo.svg','/os/style.css?v=55'];
 const allowed=new Set(STATIC);
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(STATIC.map(url=>new Request(url,{cache:'reload',credentials:'omit'})))));

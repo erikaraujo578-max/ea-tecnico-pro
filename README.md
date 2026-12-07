@@ -1,6 +1,6 @@
 # EA Técnico Pro — Open Source
 
-Sistema de gestão de assistência técnica, gratuito para hospedagem própria (MIT). Versão 54, candidata de teste: PWA, clientes, agenda, OS, estoque, financeiro, equipe e integração Asaas.
+Sistema de gestão de assistência técnica, gratuito para hospedagem própria (MIT). Versão 55, candidata de teste: PWA, clientes, agenda, OS, estoque, financeiro, equipe e integração Asaas.
 
 ## Instalação rápida
 

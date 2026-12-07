@@ -114,3 +114,5 @@ html body dialog.eaConfirmDialog[open]{display:block!important;min-height:0!impo
 .teamMember{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.teamMember span{min-width:0;overflow-wrap:anywhere}.teamMember small{display:block;color:var(--muted);margin-top:3px}.teamMember button{flex:none}#inviteResult input{margin:8px 0}#inviteResult button{margin:4px}
 
 #installmentField[hidden]{display:none!important}#installmentField{padding:12px;border:1px solid var(--line);border-radius:12px}#installmentPreview{color:var(--muted);font-size:14px}
+
+#installmentField{grid-column:1/-1;margin:2px 0 8px;padding:14px}#installmentField[hidden]{display:none!important}
