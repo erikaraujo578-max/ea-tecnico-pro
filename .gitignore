@@ -1,5 +1,6 @@
 node_modules/
 data/
+private/
 .env
 .env.*
 *.p12
@@ -11,4 +12,3 @@ data/
 *.log
 *.tgz
 *.zip
-.DS_Store

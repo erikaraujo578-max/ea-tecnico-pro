@@ -1,0 +1,31 @@
+{
+  "id": "/os/",
+  "name": "EA Técnico Pro",
+  "short_name": "EA Técnico",
+  "description": "Gestão de assistência técnica, clientes, agenda, ordens de serviço e financeiro.",
+  "lang": "pt-BR",
+  "start_url": "/os/",
+  "scope": "/os/",
+  "display": "standalone",
+  "background_color": "#202226",
+  "theme_color": "#202226",
+  "prefer_related_applications": false,
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/os/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/os/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

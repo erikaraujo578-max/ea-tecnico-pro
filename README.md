@@ -1,71 +1,44 @@
 # EA Técnico Pro — Open Source
 
-Sistema gratuito de gestão de assistência técnica e ordens de serviço, com hospedagem própria. Interface responsiva em português, tema claro/escuro, sem dependência do EA MCP ou de servidor de terceiros.
+Sistema de gestão de assistência técnica, gratuito para hospedagem própria (MIT). Versão 54, candidata de teste: PWA, clientes, agenda, OS, estoque, financeiro, equipe e integração Asaas.
 
-## Recursos
+## Instalação rápida
 
-- Pedidos e orçamentos, inclusive sem serviços ou peças; acompanhamento por status.
-- Clientes agrupados por endereço, ficha individual e histórico de OS.
-- Coordenadas manuais ou GPS no cadastro; rota no Google Maps, telefone e WhatsApp.
-- Agenda, catálogo de serviços, peças e estoque, financeiro, checklist e fotos.
-- Impressão de OS e recibos, exportação CSV pelo navegador.
-
-## Instalação rápida — copie e cole
-
-Requisitos: Node.js 20 ou superior, npm e Git. Em um terminal Linux, VPS, aaPanel ou Termux, execute:
+Requisitos: Node.js 20+, npm e Git.
 
 ~~~bash
 git clone https://github.com/erikaraujo578-max/ea-tecnico-pro.git && cd ea-tecnico-pro && npm ci && npm start
 ~~~
 
-O servidor inicia automaticamente em **0.0.0.0:3000**, sem precisar alterar nenhum arquivo. Acesse pelo IP do servidor na rede, na porta 3000, ou por http://localhost:3000 no próprio servidor. O terminal deve permanecer aberto, a menos que você utilize um gerenciador de processos.
-
-Se preferir baixar o ZIP, extraia-o em um diretório privado e execute dentro da pasta:
+Host padrão: 0.0.0.0, porta 3000. Abra http://localhost:3000 no servidor para testar. Para produção, use HTTPS e configure a origem pública exata, sem barra final:
 
 ~~~bash
-npm ci && npm start
+PUBLIC_ORIGIN=https://seu-dominio.example npm start
 ~~~
 
-## Instalação pelo aaPanel
+No aaPanel, crie um projeto Node.js, selecione a pasta e configure npm start, PORT=3000, PUBLIC_ORIGIN=https://seu-dominio.example. Ative reinício automático e proxy reverso para http://127.0.0.1:3000 (domínio inteiro). Bloqueie a porta 3000 externamente com firewall. Não execute como root. HTTPS é necessário para cookies protegidos, PWA e GPS. Use um único processo Node. DATA_DIR permite selecionar o armazenamento privado; padrão data/ fora do diretório público.
 
-1. Instale o Node.js 20 ou superior no painel.
-2. Baixe ou clone o projeto em um diretório privado (fora da raiz pública do site).
-3. No gerenciador de projetos Node.js, selecione a pasta, instale as dependências com npm ci e configure o comando npm start e a porta 3000.
-4. Ative inicialização automática e reinício em caso de falha no gerenciador de processos.
-5. Crie um domínio com proxy reverso para http://127.0.0.1:3000. Encaminhe todo o domínio, incluindo /agenda-pro e /prumo/api. Configure HTTPS.
-6. Abra o domínio e clique em **Criar nova equipe**. Guarde a chave de acesso em Minha empresa.
+## Primeiro acesso
 
-### Configuração opcional
+Crie sua própria conta no site; ela será administradora da empresa. Não há usuários, senhas ou chaves pré-cadastrados. Em Administração, configure o nome da empresa e convide técnicos por links individuais de uso único, válidos por 24h. Cada técnico cria sua conta e terá ações identificadas pelo nome. Não compartilhe a conta de administrador.
 
-PORT (padrão 3000), HOST (padrão 0.0.0.0), DATA_DIR (padrão data/ dentro do projeto). Por exemplo, para usar outra porta:
+## Pagamentos
 
-~~~bash
-PORT=8080 npm start
-~~~
+Configure uma chave Asaas própria em Administração. Comece no sandbox. Configure o webhook no Asaas com a URL e token mostrados no painel. Para boleto a prazo, escolha de 1 a 24 parcelas, primeiro vencimento e confira o valor. O carnê PDF vem do Asaas (permissão INSTALLMENT:READ), e os recebimentos são conciliados por parcela. Avisos usam os canais disponíveis no cadastro do cliente: e-mail, SMS, WhatsApp e ligação em atraso. Podem ter tarifas; confira os avisos no Asaas. Não há confirmação de entrega ao celular pelo aplicativo.
 
-**Segurança:** 0.0.0.0 escuta em todas as interfaces IPv4. Em produção, mantenha a porta 3000 bloqueada para a internet no firewall e publique apenas o domínio HTTPS pelo proxy reverso. Alternativamente, use HOST=127.0.0.1 npm start para acesso somente pelo proxy local. GPS no navegador remoto exige HTTPS e permissão do usuário. Não execute o serviço como root.
+Os testes simulados não substituem validação com sua conta Asaas. Não use em produção antes de validar sandbox, webhooks, cancelamento e carnê. Se uma emissão ficar inconclusiva, consulte antes de tentar novamente. Não altere dados financeiros manualmente para simular um pagamento.
 
-## Dados e segurança
+## Segurança e dados
 
-A instalação inicia vazia. Dados de clientes, ordens e fotos ficam em DATA_DIR, fora da pasta pública. Faça backups regulares dessa pasta, de preferência com o serviço parado; não publique os backups no GitHub. Use HTTPS, restrinja o acesso à aplicação e execute o Node com usuário sem privilégios administrativos. A autenticação utiliza uma chave compartilhada por equipe, não contas individuais; não compartilhe a chave publicamente. O armazenamento JSON foi pensado para uma instância Node, não para múltiplas réplicas concorrentes. Não é um sistema fiscal nem possui auditoria independente de segurança. GPS depende da permissão do navegador. Integrações de rota e contato abrem aplicativos externos.
+O repositório inclui somente código-fonte e documentação; dados e segredos são criados localmente. Não publique data/, .env ou backups. Faça backups privados regulares. A aplicação é uma versão candidata, não possui auditoria independente de segurança. Revise as permissões da equipe e mantenha o HTTPS. O PWA não guarda clientes, cobranças ou credenciais no cache offline.
 
 ## Capturas de tela
 
-As imagens abaixo são de uma instalação isolada com dados fictícios.
+Capturas demonstrativas da interface anterior (dados fictícios):
 
 ![Início](docs/screenshots/inicio.png)
 ![Pedidos](docs/screenshots/pedidos.png)
-![Ficha do cliente](docs/screenshots/cliente.png)
-![Edição de pedido](docs/screenshots/ordem.png)
+![Cliente](docs/screenshots/cliente.png)
+![OS](docs/screenshots/ordem.png)
 
-## Código e testes
-
-- server.js e routes.js: servidor HTTP e API.
-- public/: interface web.
-- tests/: testes de integração da API, executados com npm test.
-
-Esta distribuição contém a versão **web**. Use-a no navegador do celular ou computador; não inclui o APK assinado da instalação original nem suas credenciais.
-
-## Licença
-
-MIT. Gratuito para uso, estudo, modificação, distribuição e hospedagem própria, conforme LICENSE.
+Licença MIT — consulte LICENSE.

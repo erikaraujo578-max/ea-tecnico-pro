@@ -1,0 +1,36 @@
+'use strict';
+(()=>{
+ const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+ const buttons=[...document.querySelectorAll('[data-pwa-install]')];
+ const help=document.getElementById('pwaHelp'),helpText=document.getElementById('pwaHelpText');
+ const banner=document.getElementById('pwaBanner'),bannerText=document.getElementById('pwaBannerText'),updateButton=document.getElementById('pwaUpdate');
+ let pending=null,registration=null,waiting=null,reloading=false;
+ const native=!!window.EATecnico;
+ const apple=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ function sync(){for(const b of buttons)b.hidden=standalone()}
+ function status(){banner.hidden=navigator.onLine&&!waiting;bannerText.textContent=!navigator.onLine?'Sem internet — conecte-se para salvar e receber pagamentos.':waiting?'Nova versão disponível. Salve seu trabalho antes de atualizar.':'';updateButton.hidden=!waiting||!navigator.onLine}
+ function openHelp(){helpText.textContent=native?'Abra este site no navegador do celular para instalar o aplicativo web.':apple?'No Safari, toque em Compartilhar → Adicionar à Tela de Início. Se aparecer a opção Abrir como App da Web, mantenha-a ativada. Depois toque em Adicionar.':'No Chrome, abra o menu ⋮ e escolha Instalar aplicativo ou Adicionar à tela inicial → Instalar. Se não aparecer, abra /os/ em uma aba normal, fora do modo anônimo.';help.showModal()}
+ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pending=e;sync()});
+ window.addEventListener('appinstalled',()=>{pending=null;for(const b of buttons)b.hidden=true});
+ for(const b of buttons)b.addEventListener('click',async()=>{
+  if(native){openHelp();return}
+  if(!location.pathname.startsWith('/os/')){location.href='/os/';return}
+  if(!pending){openHelp();return}
+  const p=pending;pending=null;try{await p.prompt();const choice=await p.userChoice;if(choice?.outcome==='accepted')for(const b of buttons)b.hidden=true}catch{openHelp()}sync()
+ });
+ document.getElementById('pwaHelpClose').onclick=()=>help.close();
+ document.getElementById('pwaHelpOK').onclick=()=>help.close();
+ window.addEventListener('online',status);window.addEventListener('offline',status);
+ matchMedia('(display-mode: standalone)').addEventListener('change',sync);
+ sync();status();
+ if(!('serviceWorker'in navigator)||!isSecureContext||native||!location.pathname.startsWith('/os/'))return;
+ function offer(){if(registration?.waiting&&navigator.serviceWorker.controller){waiting=registration.waiting;status()}}
+ updateButton.onclick=async()=>{if(document.querySelector('dialog[open]')||document.querySelector('form :focus')){if(!await eaConfirm('Você salvou as alterações? Atualizar agora recarrega o aplicativo.'))return}if(waiting){reloading=true;waiting.postMessage({type:'EA_ACTIVATE_UPDATE'})}};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)location.reload()});
+ navigator.serviceWorker.register('/os/sw.js',{scope:'/os/',updateViaCache:'none'}).then(r=>{
+  registration=r;offer();
+  r.addEventListener('updatefound',()=>{const w=r.installing;if(w)w.addEventListener('statechange',()=>{if(w.state==='installed')offer()})});
+  r.update().catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){r.update().catch(()=>{});offer()}})
+ }).catch(()=>{});
+})();
