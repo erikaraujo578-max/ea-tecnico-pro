@@ -74,3 +74,7 @@ Apache/LiteSpeed com mod_rewrite e .htaccess é necessário. Se o site principal
 PWA, cache, IndexedDB, sessões, convites, fotos, carnês e webhook respeitam a pasta. Antes de atualizar da V65, sincronize todas as alterações locais; o armazenamento V66 é isolado por caminho e pode exigir novo login e reinstalação do PWA. Atualize a URL no Asaas se mudar o endereço. Nenhum dado real é incluído.
 
 Testado em Apache e PHP-FPM reais: instalação na raiz, /os/ e /sistemas/assistencia/, 19 recursos PWA por instalação, API anônima e bloqueio de arquivos privados. Testes de escopo de cache e webhook passaram. Asaas real e modo avião físico ainda requerem validação.
+
+## V67 — Catálogo de produtos e serviços
+
+Produtos e serviços têm preço à vista e a prazo. Busque pelo nome, código ou descrição dentro da OS, selecione e informe a quantidade. Os dois preços ficam registrados no item. Pix, dinheiro e cartão em cobrança única usam o preço à vista; boleto único ou parcelado usa o preço a prazo. Sem cobrança mantém o preço atual. Recebimentos anteriores preservam a tabela. O servidor recalcula os centavos e verifica o total antes da cobrança. Preço a prazo vazio equivale ao preço à vista. Alterações de catálogo não atualizam OS antigas. Estoque de controle manual. Testes de cálculo em PHP/JS, busca sem acentos e prévia da finalização aprovados; teste real do gateway pendente.

@@ -94,7 +94,7 @@ function handlePayments($route,$method,$u,$b):never{
   $r=mutate($t,function(&$s)use($key,$e,$id,$m,$count,$due,$u,$b,$t){
    $c=pcfg($s,$e);if(isset($s['payments'][$key]))return ['existing'=>true,'p'=>$s['payments'][$key],'c'=>$c];
    $o=$s['rows'][orderIndex($s,$id)];if($o['rev']!==($b['rev']??null)||in_array($o['situacao'],['Cancelado','Cancelada'],true))err('OS alterada ou cancelada.',409);
-   $baseline=money($o['recebido']);$amount=money($o['valor'])-$baseline;if($amount<=0||($m==='BOLETO'&&$amount<1000*$count))err('Saldo inválido. Mínimo de R$ 10 por boleto.');
+   $priced=priceOrder($o['itens']??[],$m==='BOLETO'?'prazo':'vista');if($priced['dual']&&money($o['recebido'])===0&&($priced['total']!==money($o['valor'])||($o['precoModo']??'vista')!==($m==='BOLETO'?'prazo':'vista')))err('Tabela de preços da OS divergente. Volte à finalização e confirme o valor.',409);$baseline=money($o['recebido']);$amount=money($o['valor'])-$baseline;if($amount<=0||($m==='BOLETO'&&$amount<1000*$count))err('Saldo inválido. Mínimo de R$ 10 por boleto.');
    $client=null;foreach($s['ws']['clientes'] as $x)if($x['id']===$o['clienteId'])$client=$x;if(!$client)err('Selecione cliente cadastrado.');
    [$customer,$channels]=customer($c,$t,$client,$m);
    $p=['id'=>null,'orderId'=>$id,'environment'=>$e,'method'=>$m,'count'=>$count,'dueDate'=>$due,'amount'=>$amount,'baseline'=>$baseline,'customer'=>$customer,'reference'=>'center-'.$t.'-'.$key,'status'=>'CREATING','received'=>0,'notificationChannels'=>$channels,'criadoPor'=>actor($u),'createdAt'=>now(),'invoiceUrl'=>'','bankSlipUrl'=>''];

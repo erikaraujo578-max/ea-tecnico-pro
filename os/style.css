@@ -134,3 +134,5 @@ aside #centerOfflineBar{margin:10px 0 16px;padding:12px;flex-shrink:0}aside .cen
 #centerOfflineBar{margin:12px 0}.centerOfflineActions button{min-height:44px}
 
 .hookCopy{display:block;width:100%;min-height:44px;margin:8px 0 16px}.ordersection #hookCopyStatus{font-size:13px;color:var(--muted);min-height:1em}
+
+.catalogResults{display:grid;gap:6px;max-height:260px;overflow:auto;margin:8px 0}.catalogResults button{text-align:left;display:grid;gap:4px;padding:12px}.catalogResults small{color:var(--muted);font-size:12px}.itemrow small{display:block;white-space:normal}
