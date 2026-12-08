@@ -17,12 +17,12 @@ function db():PDO{
 function q(string $sql,array $a=[]):PDOStatement{$s=db()->prepare($sql);$s->execute($a);return $s;}
 function install():void{
  $queries=[
- 'CREATE TABLE IF NOT EXISTS co_accounts(id VARCHAR(36) PRIMARY KEY,team VARCHAR(64) NOT NULL,email VARCHAR(254) UNIQUE NOT NULL,name VARCHAR(100) NOT NULL,pass VARCHAR(255) NOT NULL,role VARCHAR(16) NOT NULL,disabled TINYINT NOT NULL DEFAULT 0,INDEX(team)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4',
- 'CREATE TABLE IF NOT EXISTS co_sessions(token CHAR(64) PRIMARY KEY,account VARCHAR(36) NOT NULL,expires BIGINT NOT NULL,INDEX(account)) ENGINE=InnoDB',
- 'CREATE TABLE IF NOT EXISTS co_invites(id VARCHAR(36) PRIMARY KEY,team VARCHAR(64) NOT NULL,token CHAR(64) UNIQUE NOT NULL,expires BIGINT NOT NULL,used TINYINT DEFAULT 0,INDEX(team)) ENGINE=InnoDB',
- 'CREATE TABLE IF NOT EXISTS co_state(team VARCHAR(64) PRIMARY KEY,doc LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4',
- 'CREATE TABLE IF NOT EXISTS co_photos(team VARCHAR(64) NOT NULL,ord BIGINT NOT NULL,name CHAR(36) NOT NULL,bytes INT NOT NULL,created BIGINT NOT NULL,PRIMARY KEY(team,ord,name),INDEX(team,created)) ENGINE=InnoDB',
- 'CREATE TABLE IF NOT EXISTS co_rate(k CHAR(64) PRIMARY KEY,n INT NOT NULL,until_at BIGINT NOT NULL) ENGINE=InnoDB'
+ 'CREATE TABLE IF NOT EXISTS co_accounts(id VARCHAR(36) PRIMARY KEY,team VARCHAR(64) NOT NULL,email VARCHAR(254) UNIQUE NOT NULL,name VARCHAR(100) NOT NULL,pass VARCHAR(255) NOT NULL,role VARCHAR(16) NOT NULL,disabled TINYINT NOT NULL DEFAULT 0,INDEX(team)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
+ 'CREATE TABLE IF NOT EXISTS co_sessions(token CHAR(64) PRIMARY KEY,account VARCHAR(36) NOT NULL,expires BIGINT NOT NULL,INDEX(account)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
+ 'CREATE TABLE IF NOT EXISTS co_invites(id VARCHAR(36) PRIMARY KEY,team VARCHAR(64) NOT NULL,token CHAR(64) UNIQUE NOT NULL,expires BIGINT NOT NULL,used TINYINT DEFAULT 0,INDEX(team)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
+ 'CREATE TABLE IF NOT EXISTS co_state(team VARCHAR(64) PRIMARY KEY,doc LONGTEXT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
+ 'CREATE TABLE IF NOT EXISTS co_photos(team VARCHAR(64) NOT NULL,ord BIGINT NOT NULL,name CHAR(36) NOT NULL,bytes INT NOT NULL,created BIGINT NOT NULL,PRIMARY KEY(team,ord,name),INDEX(team,created)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
+ 'CREATE TABLE IF NOT EXISTS co_rate(k CHAR(64) PRIMARY KEY,n INT NOT NULL,until_at BIGINT NOT NULL) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
  ];foreach($queries as $sql)db()->exec($sql);
 }
 function blank():array{return ['rows'=>[],'ws'=>['rev'=>0,'empresa'=>(object)[],'clientes'=>[],'estoque'=>[],'despesas'=>[],'servicos'=>[]],'payments'=>[],'config'=>[],'audit'=>[],'storage'=>['limitGB'=>(float)(envconf()['STORAGE_LIMIT_GB']??30),'autoDelete'=>false],'next'=>1];}

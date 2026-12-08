@@ -49,3 +49,7 @@ A identidade visual usa a logo EATECH OS fornecida pelo autor. Veja a configura�
 Captura real da edição V61 em execução, sem dados pessoais.
 
 <img src="docs/screenshots/login.png" width="320" alt="Tela de login EATECH OS">
+
+### Correção V61.1
+
+Todas as tabelas novas usam utf8mb4_unicode_ci para evitar erro MySQL 1267 na autenticação. Instalações V61 existentes devem fazer backup do banco e converter as seis tabelas co_accounts, co_sessions, co_invites, co_state, co_photos e co_rate para utf8mb4 com collation utf8mb4_unicode_ci. A correção foi aplicada ao servidor de referência; a verificação de sessão sem login retorna HTTP 401 em vez de 500.
