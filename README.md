@@ -57,3 +57,7 @@ Todas as tabelas novas usam utf8mb4_unicode_ci para evitar erro MySQL 1267 na au
 ### Identidade visual V63
 
 Logo vetorial em os/logo.svg; ícones PNG de 16 a 1024 px, ícone maskable 512 px e banner em docs/branding (SVG e PNG 1600×600).
+
+## V64 — Menu Offline
+
+Controles e última sincronização disponíveis no submenu Offline. Após login, a cópia local é ativada automaticamente, salvo desativação explícita por conta e dispositivo. Use somente aparelho pessoal protegido. Dados locais disponíveis por até sete dias; pagamentos e fotos continuam online. A atualização mantém o banco de dados e a fila local existentes.
