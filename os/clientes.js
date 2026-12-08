@@ -15,10 +15,51 @@ function clientOrders(c){const k=identity(c);return rows.filter(r=>identity(r)==
 function getLocation(c){const registered=c.id&&typeof c.id==='string'?ws.clientes.find(x=>x.id===c.id):knownClient(c),candidates=[];if(registered?.localizacao&&fold(c.endereco)===fold(registered.endereco))return registered.localizacao;for(const r of clientOrders(c))if(r.localizacao&&fold(c.endereco)===fold(r.endereco))candidates.push(r.localizacao);return candidates.sort((a,b)=>String(b.quando||'').localeCompare(String(a.quando||'')))[0]||null}
 function phone(s){if(String(s||'').includes('@'))return '';let n=String(s||'').replace(/\D/g,'');if(!n)return '';if(n.length===10||n.length===11)n='55'+n;return n.length>=10&&n.length<=15?n:''}
 function clientPhone(c){const registered=c.id&&typeof c.id==='string'?ws.clientes.find(x=>x.id===c.id):knownClient(c);return phone(registered?.telefone)||phone(c.telefone)||phone(registered?.contato)||phone(c.contato)}
-function directions(c,gps=getLocation(c)){const dest=gps?gps.lat+','+gps.lng:String(c.endereco||'').trim();return dest?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode=driving':''}
+
+// Source: IBGE CNEFE Censo 2022, municipality 3137106, urban seat only.
+// Public street names; no household records, numbers or coordinates retained.
+const lagamarStreets=["AVENIDA GUANABARA", "AVENIDA LUIZIA ALVES PACHECO", "AVENIDA LUZIA ALVES PACHECO", "PRACA DA RODOVIARIA", "PRACA MAGALHAES PINTO", "RUA 01", "RUA 10", "RUA ACRE", "RUA ADOLFO FERREIRA DE ARAUJO", "RUA ALCINO MARTINS DA SILVA", "RUA ALTINO LUIZ FERREIRA", "RUA AMAPA", "RUA AMAZONAS", "RUA AMERICO CAIXETA", "RUA ANTONIO GUSTAVO", "RUA ANTONIO PACHECO", "RUA ARAGUARI", "RUA ARAXA", "RUA ARISTIDES PAULO", "RUA ATAIDE JOSE DE OLIVEIRA", "RUA BAHIA", "RUA BENEDITO PEREIRA DE ARAUJO", "RUA CAMILO HONORIO RIBEIRO NETO", "RUA CARMO DO PARANAIBA", "RUA COROMANDEL", "RUA CRISTIANO MACHADO", "RUA DIVINOPOLIS", "RUA FARNESE CORREA DE CASTRO", "RUA FERNANDO C DOS REIS", "RUA GOIAS", "RUA GUARDA MOR", "RUA GUIMARANIA", "RUA HELENA MARINS", "RUA HENRIQUETA ROSA SANTOS", "RUA ITUIUTABA", "RUA JERONIMA MACHADO", "RUA JOAO ELIAS", "RUA JOAO PEREIRA ARAUJO", "RUA JOAO PINHEIRO", "RUA JOAQUIM MANUEL SANTOS", "RUA JOSE DE DEUS GODINHO", "RUA JOSE DOS R CALCADO", "RUA JOSE PEREIRA DE ARAUJO", "RUA JOSE PINTO AMARAL", "RUA JUIZ DE FORA", "RUA LAGOA FORMOSA", "RUA LAGOA GRANDE", "RUA LINDOLFO ALVES", "RUA LUIZ IZIDIO", "RUA LUIZ VIEIRA COSTA", "RUA MINAS GERAIS", "RUA MONTE CARMELO", "RUA NICO PEREIRA", "RUA NICODEMOS HONORIO TEIXEIRA", "RUA OSVALDINO GREGORIO", "RUA OTAVIO VIEIRA DA COSTA", "RUA PARACATU", "RUA PARANA", "RUA PATOS DE MINAS", "RUA PATROCINIO", "RUA PEDRO ALEIXO CAIXETA", "RUA PEDRO ETELVINO", "RUA PEDRO JOSE DA SILVA", "RUA PERNAMBUCO", "RUA PIAUI", "RUA PIRAPORA", "RUA RAIMUNDA TEIXEIRA", "RUA RIACHINHO", "RUA RONDONIA", "RUA RORAIMA", "RUA SACRAMENTO", "RUA SALVINO CALAZANS DA SILVA", "RUA SANTA JULIANA", "RUA SEBASTIAO COSTA MATOS", "RUA SEBASTIAO DA COSTA MATOS", "RUA TOCANTINS", "RUA TRES MARIAS", "RUA UBERABA", "RUA UBERLANDIA", "RUA UNAI", "RUA VAZANTE", "RUA VICENTE BASILIO", "RUA VICENTE CABOCLO", "RUA VIRGILIO CACHOEIRA", "RUA VITOR INACIO", "TRAVESSA ANA CANDINHA", "TRAVESSA ANTONIO GREGORIO", "TRAVESSA ERNESTO CANDIDO", "TRAVESSA MALAQUIAS JOSE LUCINDO"];
+const lagamarNeighborhoods=new Set(["ALVORADA", "BELA VISTA", "BRASIL", "CAMPO BELO", "CARRAPATO", "CENTRO", "CRUZEIRO", "JARDIM VITORIA", "MORADA DO SOL", "NOVO HORIZONTE", "PALMEIRAS", "RECANTO", "SOL NASCENTE", "VILA VERDE"].map(fold));
+const lagamarNormalize=s=>fold(s).replace(/\./g,'').replace(/^av\s+/,'avenida ').replace(/^r\s+/,'rua ').replace(/^tv\s+/,'travessa ').replace(/^pc\s+/,'praca ').replace(/\s+/g,' ').trim();
+const lagamarStreetMap=new Map();
+for(const street of lagamarStreets){
+ const full=lagamarNormalize(street),short=full.replace(/^(rua|avenida|praca|travessa|alameda|beco|viela) /,'');
+ lagamarStreetMap.set(full,street);
+ if(!lagamarStreetMap.has(short))lagamarStreetMap.set(short,street);
+ else if(lagamarStreetMap.get(short)!==street)lagamarStreetMap.set(short,null);
+}
+function validSavedGPS(g){
+ if(!g||typeof g!=='object'||g.lat==null||g.lng==null||String(g.lat).trim()===''||String(g.lng).trim()===''||typeof g.lat==='boolean'||typeof g.lng==='boolean')return null;
+ const lat=Number(g.lat),lng=Number(g.lng);
+ return Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null;
+}
+function lagamarDestination(address){
+ const raw=String(address||'').trim();if(!raw||raw.length>600)return '';
+ const chunks=raw.split(/[,;]|\s+-\s+/).map(x=>x.trim()).filter(Boolean);
+ let streetPart=lagamarNormalize(chunks.shift()||''),number='';
+ let street=lagamarStreetMap.get(streetPart);
+ if(!street){
+  const m=streetPart.match(/^(.*?)\s+(?:(?:n[º°o]?|numero)\s*)?(\d{1,7}[a-z]?|s\/?n)$/);
+  if(m){street=lagamarStreetMap.get(m[1].trim());number=m[2]}
+ }
+ if(!street)return '';
+ for(const chunk of chunks){
+  const k=lagamarNormalize(chunk);
+  if(/^(?:(?:n[º°o]?|numero)\s*)?(\d{1,7}[a-z]?|s\/?n)$/.test(k)&&!number){number=k.replace(/^(?:n[º°o]?|numero)\s*/,'');continue}
+  if(['lagamar','lagamar mg','lagamar minas gerais','mg','minas gerais','brasil','38785-000','38785000'].includes(k)||lagamarNeighborhoods.has(k.replace(/^bairro /,'')))continue;
+  // Unknown city, locality or extra text: fail closed, do not route to a homonymous street.
+  return '';
+ }
+ return street+(number?', '+number:'')+', Lagamar - MG, Brasil';
+}
+function directions(c,gps=getLocation(c)){
+ const g=validSavedGPS(gps),dest=g?g.lat+','+g.lng:lagamarDestination(c?.endereco);
+ return dest?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode=driving':'';
+}
+
 const handset='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h3l2 5-2 2a13 13 0 0 0 4 4l2-2 5 2v3c0 2-2 4-4 4A17 17 0 0 1 3 7c0-2 2-4 4-4Z"/></svg>';
 const chatIcon='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8 8 8 0 0 1-3.7-.9L4 20l1.4-4.3A8 8 0 1 1 20 11.5Z"/><path d="M9 8c0 4 3 7 6 7l1-2-2-1-1 1-2-2 1-1-1-2Z"/></svg>';
-function links(c,gps=getLocation(c)){const tel=clientPhone(c),maps=directions(c,gps);const link=(label,icon,url,cls='')=>'<button type="button" class="'+cls+'" '+(url?'data-external="'+esc(url)+'"':'disabled aria-disabled="true" title="Cadastre este dado na ficha do cliente"')+'>'+icon+'<span>'+esc(label)+'</span></button>';return '<div class="clientlinks contactTriplet">'+link(gps?'Traçar rota':'Ver rota',pin,maps)+link('WhatsApp',chatIcon,tel?'https://wa.me/'+tel:'','zap')+link('Ligar',handset,tel?'tel:+'+tel:'')+'</div>'}
+function links(c,gps=getLocation(c)){const tel=clientPhone(c),maps=directions(c,gps);const link=(label,icon,url,cls='')=>'<button type="button" class="'+cls+'" '+(url?'data-external="'+esc(url)+'"':'disabled aria-disabled="true" title="Cadastre este dado na ficha do cliente"')+'>'+icon+'<span>'+esc(label)+'</span></button>';return '<div class="clientlinks contactTriplet'+(maps?'':' noRoute')+'">'+(maps?link(gps?'Traçar rota':'Ver rota',pin,maps):'')+link('WhatsApp',chatIcon,tel?'https://wa.me/'+tel:'','zap')+link('Ligar',handset,tel?'tel:+'+tel:'')+'</div>'}
 function gpsDescription(gps){return gps?(gps.precisao==null?'Coordenadas inseridas manualmente':'Precisão aproximada de '+Math.round(gps.precisao)+' m'):'Nenhuma localização registrada'}
 function gpsEditor(gps){return '<section class="gpsPanel"><h3>'+pin+' Localização do cliente</h3><p class="hint">'+esc(gpsDescription(gps))+'</p><form id="gpsManualForm"><div class="gpsCoords gpsSingle"><label>Coordenadas (latitude, longitude)<input name="coordenadas" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="-18.123456, -46.123456" value="'+esc(gps?String(gps.lat)+', '+String(gps.lng):'')+'" required></label></div><p class="hint">Cole as duas coordenadas juntas, na ordem do Google Maps.</p><div class="gpsActions"><button type="submit" class="primary">Salvar coordenadas</button><button type="button" data-client-action="gps">'+pin+' Usar GPS atual</button></div></form><p id="clientGpsMsg" role="status" class="hint"></p></section>'}
 

@@ -20,15 +20,14 @@ function statusRows(){return '<div class="statuslist">'+stages.map(s=>'<button d
 function orderContactData(r){
  const registered=knownClient(r),endereco=(String(r.endereco||'').trim()||String(registered?.endereco||'').trim());
  const c={nome:r.cliente,clienteId:r.clienteId||registered?.id||'',contato:r.contato||registered?.contato||'',telefone:registered?.telefone||'',endereco};
- // Use coordinates only when they refer to the service address, not a different address in the customer profile.
- const g=(r.localizacao&&endereco&&fold(r.endereco)===fold(endereco)?r.localizacao:getLocation(c));
- const gps=g&&g.lat!==null&&g.lng!==null&&g.lat!==''&&g.lng!==''&&Number.isFinite(Number(g.lat))&&Number.isFinite(Number(g.lng))&&Math.abs(Number(g.lat))<=90&&Math.abs(Number(g.lng))<=180?{lat:Number(g.lat),lng:Number(g.lng)}:null;
+ // Explicit saved OS coordinates take priority, even without a street.
+ const gps=validSavedGPS(r.localizacao)||validSavedGPS(getLocation(c));
  return {c,gps};
 }
 function orderQuickLinks(r){
  const {c,gps}=orderContactData(r),maps=directions(c,gps),tel=phone(c.contato)||clientPhone(c);
  const shortcut=(label,icon,url,cls)=>'<button type="button" class="'+cls+'" '+(url?'data-external="'+esc(url)+'"':'disabled aria-disabled="true"')+'>'+icon+'<span>'+label+'</span></button>';
- return '<div class="orderQuickLinks">'+shortcut('Maps',pin,maps,'orderMaps')+shortcut('WhatsApp',chatIcon,tel?'https://wa.me/'+tel:'','orderWhatsApp')+'</div>';
+ return '<div class="orderQuickLinks'+(maps?'':' noRoute')+'">'+(maps?shortcut('Maps',pin,maps,'orderMaps'):'')+shortcut('WhatsApp',chatIcon,tel?'https://wa.me/'+tel:'','orderWhatsApp')+'</div>';
 }
 function orderCards(list){return list.length?'<div class="ordercards">'+list.map(r=>{
  const {c}=orderContactData(r);

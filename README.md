@@ -94,3 +94,7 @@ Botão verde abre a OS completa sem iniciar cobrança. Cartões por status mostr
 ## V71 — Fluxo completo da OS
 
 Botão verde abre editor completo. Cartões exibem endereço, Maps e WhatsApp. Busca por endereço também com filtro técnico. Versão e verificação de atualização no menu. Proteção de confirmação de cobrança contra troca de conta/pedido. Dados offline preservados.
+
+## V72 — Rotas restritas a Lagamar-MG
+
+89 logradouros da sede urbana do CNEFE 2022/IBGE. Maps oculto para endereço desconhecido ou de outra cidade, salvo coordenadas válidas cadastradas. Validação offline; sem dados pessoais. Ruas novas exigem GPS salvo enquanto não constarem na lista.
