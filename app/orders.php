@@ -9,14 +9,14 @@ function handleOrders($route,$method,$u,$b):never{
    $type=$b['tipo']??'';$item=$b['item']??null;if(!is_array($item))err('Dados inválidos.');
    if($u['role']!=='admin'&&($type!=='clientes'||!empty($b['excluir'])))err('Somente administrador.',403);
    $schema=['clientes'=>['nome','contato','telefone','endereco','documento','nota'],'estoque'=>['nome','codigo','descricao','quantidade','custo','preco','precoPrazo','unidade'],'despesas'=>['nome','data','valor','categoria'],'servicos'=>['nome','descricao','preco','precoPrazo','unidade'],'empresa'=>['nome','documento','contato','endereco','pix','garantia']];
-   if(!isset($schema[$type]))err('Tipo inválido.');
-   $clean=[];foreach($schema[$type] as $k)$clean[$k]=substr(trim((string)($item[$k]??'')),0,600);
+   if(!is_string($type)||!isset($schema[$type]))err('Tipo inválido.');
+   $clean=[];foreach($schema[$type] as $k){$v=$item[$k]??'';if(!is_string($v)&&!is_int($v)&&!is_float($v))err('Campo inválido: '.$k);$clean[$k]=substr(trim((string)$v),0,600);}
    if($type==='empresa')$w['empresa']=$clean;
    else{
     $idx=null;foreach($w[$type] as $i=>$old)if($old['id']===($item['id']??null))$idx=$i;
     if(!empty($b['excluir'])){if($idx===null)err('Registro inexistente.',404);array_splice($w[$type],$idx,1);}
     else{if($clean['nome']==='')err('Informe o nome.');if(in_array($type,['estoque','servicos'],true))$clean['unidade']=catalogUnit($clean['unidade']);if(in_array($type,['estoque','servicos'],true)&&$clean['precoPrazo']==='')$clean['precoPrazo']=$clean['preco'];foreach(['valor','preco','precoPrazo','custo','quantidade'] as $k)if(isset($clean[$k]))money($clean[$k]);$clean['id']=$idx===null?uid():$w[$type][$idx]['id'];
-     if($type==='clientes'&&isset($item['localizacao'])){$g=$item['localizacao'];if(!is_array($g)||!is_numeric($g['lat']??null)||!is_numeric($g['lng']??null)||abs($g['lat'])>90||abs($g['lng'])>180)err('GPS inválido.');$clean['localizacao']=$g;}
+     if($type==='clientes'&&isset($item['localizacao'])){$g=$item['localizacao'];if(!is_array($g)||!is_numeric($g['lat']??null)||!is_numeric($g['lng']??null)||!is_finite((float)$g['lat'])||!is_finite((float)$g['lng'])||abs($g['lat'])>90||abs($g['lng'])>180)err('GPS inválido.');$precision=$g['precisao']??null;if($precision!==null&&(!is_numeric($precision)||!is_finite((float)$precision)||(float)$precision<0))err('Precisão GPS inválida.');$clean['localizacao']=['lat'=>(float)$g['lat'],'lng'=>(float)$g['lng'],'precisao'=>$precision===null?null:(float)$precision,'quando'=>now()];}
      elseif($type==='clientes'&&$idx!==null&&$clean['endereco']===$w[$type][$idx]['endereco']&&!array_key_exists('localizacao',$item))$clean['localizacao']=$w[$type][$idx]['localizacao']??null;
      if($idx===null)$w[$type][]=$clean;else $w[$type][$idx]=$clean;
     }

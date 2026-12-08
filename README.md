@@ -86,3 +86,7 @@ Lista pesquisável sempre disponível, mesmo vazia. Administradores online podem
 ## V69 — Unidades de medida e seleção múltipla
 
 22 unidades de medida em produtos e serviços. Preços por unidade cadastrada. Tela separada com pesquisa, caixas de seleção e cadastro. Quantidade editável diretamente na OS, inclusive fracionada até três casas decimais. Registros antigos sem unidade usam Unidade. Preços históricos e dados offline preservados; estoque manual, sem conversão automática de embalagens.
+
+## V70 — Resumo e atendimento
+
+Botão verde abre a OS completa sem iniciar cobrança. Cartões por status mostram endereço e atalhos Maps/WhatsApp; pesquisa inclui endereço. GPS validado e vinculado ao endereço do atendimento. Campos não escalares rejeitados no PHP; proteção contra confirmações duplicadas e respostas antigas do checkout. Dados, offline e preços preservados.
