@@ -11,7 +11,7 @@ function gateway($c,string $p,string $method='GET',?array $b=null,bool $pdf=fals
  return json_decode($r,true,512,JSON_THROW_ON_ERROR);
 }
 function pcfg($s,$e){if(!in_array($e,['sandbox','production'],true)||empty($s['config'][$e]['token']))err('Configure o Asaas em Administração.',409);return $s['config'][$e];}
-function configView($s,$u){$e=$s['config']['active']??'sandbox';$c=$s['config'][$e]??[];return ['environment'=>$e,'configured'=>!empty($c['token']),'environments'=>array_map(fn($v)=>['name'=>$v,'configured'=>!empty($s['config'][$v]['token'])],['sandbox','production']),'webhookToken'=>$u['role']==='admin'?($c['webhookToken']??null):null,'webhookPath'=>$u['role']==='admin'&&isset($c['token'])?'/prumo/api/asaas/webhook/'.$u['team'].'/'.$e:null];}
+function configView($s,$u){$e=$s['config']['active']??'sandbox';$c=$s['config'][$e]??[];return ['environment'=>$e,'configured'=>!empty($c['token']),'environments'=>array_map(fn($v)=>['name'=>$v,'configured'=>!empty($s['config'][$v]['token'])],['sandbox','production']),'webhookToken'=>$u['role']==='admin'?($c['webhookToken']??null):null,'webhookPath'=>$u['role']==='admin'&&isset($c['token'])?appBase().'/prumo/api/asaas/webhook/'.$u['team'].'/'.$e:null];}
 function pview($p){$o=$p;unset($o['customer'],$o['reference'],$o['baseline']);$o['amount']=$p['amount']/100;$o['received']=($p['received']??0)/100;$o['parts']=array_map(function($x){$x['amount']/=100;return $x;},$p['parts']??[]);$o['uncertain']=empty($p['id']);$o['archived']=!empty($p['archivedAt']);return $o;}
 function safePayUrl($v):string{$a=parse_url((string)$v);$h=$a['host']??'';return ($a['scheme']??'')==='https'&&($h==='asaas.com'||str_ends_with($h,'.asaas.com'))?(string)$v:'';}
 function customer($c,$t,$client,$method){

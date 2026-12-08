@@ -1,4 +1,4 @@
-# EATECH OS V61 PHP/MySQL — versão candidata
+# EATECH OS V66 PHP/MySQL
 
 <p align="center"><img src="docs/branding/banner.png" width="100%" alt="EATECH OS — Gestão de assistência técnica"></p>
 
@@ -8,10 +8,10 @@ Aplicativo criado por Erik Araujo. Identidade EATECH. Porta experimental do back
 
 1. Crie site PHP e ative SSL. Use PHP 8.2+ com PDO MySQL, cURL, fileinfo e JSON.
 2. Crie banco MySQL e usuário com permissões sobre esse banco. Anote host, banco, usuário e senha.
-3. Extraia o conteúdo da pasta EATECH-OS-PHP na raiz public_html do domínio ou subdomínio dedicado (não em subpasta). Inclua arquivos ocultos .htaccess e .env.example.
+3. Extraia o conteúdo da pasta EATECH-OS-PHP em public_html ou em uma subpasta, como public_html/os. Inclua arquivos ocultos .htaccess e .env.example.
 4. Copie .env.example para .env pelo gerenciador de arquivos. Edite APP_URL, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD e STORAGE_LIMIT_GB. Senhas com caracteres especiais podem ser colocadas entre aspas duplas no formato INI. Use HTTPS e origem sem barra final. Não publique o .env em GitHub.
-5. Acesse https://seu-dominio/prumo/api/install/status. Cria as tabelas automaticamente; não cria conta padrão. Confirme que acessar /.env, /app/db.php e /storage/ pelo navegador devolve 403/404 antes de cadastrar dados.
-6. Abra /os/ e crie a primeira conta; ela é administradora da sua própria empresa. Configure o Asaas em sandbox e o webhook mostrado na administração.
+5. Acesse https://seu-dominio/SEU_PREFIXO/prumo/api/install/status (sem prefixo na raiz). Cria as tabelas automaticamente; não cria conta padrão. Confirme que acessar /.env, /app/db.php e /storage/ pelo navegador devolve 403/404 antes de cadastrar dados.
+6. Abra o endereço configurado e crie a primeira conta; ela é administradora da sua própria empresa. Configure o Asaas em sandbox e o webhook mostrado na administração.
 7. Instale o PWA no navegador. Ative o modo offline enquanto conectado.
 
 ## Armazenamento
@@ -64,3 +64,13 @@ Controles e última sincronização disponíveis no submenu Offline. Após login
 
 ## V65 — Webhook Asaas
 Em Administração, a URL e o token de autenticação possuem botões separados para copiar. O token continua oculto por padrão. Não publique chaves ou tokens em capturas de tela. A configuração existente, o menu Offline e a fila de sincronização são preservados.
+
+## V66 — Instalação em subpastas
+
+Extraia o conteúdo do ZIP em public_html/os. Copie .env.example para .env e configure APP_URL com a origem HTTPS, sem caminho, APP_BASE_PATH=/os e os dados do MySQL. Acesse /os/prumo/api/install/status e depois /os/. Para instalar na raiz, deixe APP_BASE_PATH vazio e use /prumo/api/install/status e /os/. Para public_html/sistemas/assistencia, configure APP_BASE_PATH=/sistemas/assistencia.
+
+Apache/LiteSpeed com mod_rewrite e .htaccess é necessário. Se o site principal tiver regras de captura de todas as URLs, exclua a pasta do sistema. Nginx exige configuração equivalente. Use bancos separados para instalações independentes. Verifique bloqueio de .env, app/ e storage/.
+
+PWA, cache, IndexedDB, sessões, convites, fotos, carnês e webhook respeitam a pasta. Antes de atualizar da V65, sincronize todas as alterações locais; o armazenamento V66 é isolado por caminho e pode exigir novo login e reinstalação do PWA. Atualize a URL no Asaas se mudar o endereço. Nenhum dado real é incluído.
+
+Testado em Apache e PHP-FPM reais: instalação na raiz, /os/ e /sistemas/assistencia/, 19 recursos PWA por instalação, API anônima e bloqueio de arquivos privados. Testes de escopo de cache e webhook passaram. Asaas real e modo avião físico ainda requerem validação.

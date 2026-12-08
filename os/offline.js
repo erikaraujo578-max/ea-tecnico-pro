@@ -3,10 +3,10 @@ const centerNetApi=api;
 let centerState=null,centerOffline=false,centerBusy=false,centerDbPromise,centerTask=Promise.resolve(),centerNewLogin=false;
 const centerMaxAge=7*86400000;
 let centerCacheError='';
-const centerOptKey=id=>'eatech-os-offline-disabled:'+id;
+const centerOptKey=id=>OS_NAMESPACE+'offline-disabled:'+id;
 function centerDB(){
  if(!centerDbPromise)centerDbPromise=new Promise((resolve,reject)=>{
-  const r=indexedDB.open('eatech-os-offline-v1',1);
+  const r=indexedDB.open(OS_NAMESPACE+'offline-v1',1);
   r.onupgradeneeded=()=>r.result.createObjectStore('state');
   r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
  });
@@ -23,14 +23,14 @@ async function centerWrite(next,expected){
  })
 }
 async function centerClear(){const db=await centerDB();await new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});centerState=null}
-function centerSerial(fn){const run=()=>navigator.locks?.request?navigator.locks.request('eatech-os-sync',fn):fn();const p=centerTask.then(run,run);centerTask=p.catch(()=>{});return p}
+function centerSerial(fn){const run=()=>navigator.locks?.request?navigator.locks.request(OS_NAMESPACE+'sync',fn):fn();const p=centerTask.then(run,run);centerTask=p.catch(()=>{});return p}
 function centerOfflineActive(){return centerOffline||!navigator.onLine}
 function centerPending(id){return !!centerState?.queue.some(q=>q.localId===id)}
 function centerNetworkError(e){return !e.status&&['TypeError','AbortError','TimeoutError'].includes(e.name)||[502,503,504].includes(e.status)}
 async function centerFetch(route,body){
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000);
  try{
-  const r=await fetch('/prumo/api/'+route,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:ctrl.signal});
+  const r=await fetch(OS_SCOPE+'prumo/api/'+route,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined,cache:'no-store',signal:ctrl.signal});
   let d=null;try{d=await r.json()}catch{}
   if(!r.ok)throw Object.assign(Error(d?.message||({401:'Entre novamente.',403:'Acesso não autorizado.',409:'A OS foi alterada no servidor.',422:'Conflito de agenda ou dados inválidos.',400:'Confira os dados preenchidos.'})[r.status]||'Erro HTTP '+r.status),{status:r.status});
   return d
@@ -93,7 +93,7 @@ function centerBar(){
  if($('centerSync'))$('centerSync').onclick=()=>reload().catch(e=>eaNotice(e.message));
 }
 const centerRender=render;
-render=function(){centerRender();centerBar();if(page===6)$('content').insertAdjacentHTML('beforeend',panel('Sobre o aplicativo','<p><b>EATECH OS · versão 65 PHP</b></p><p>Aplicativo criado por Erik Araujo.</p><p>Modo offline: dados locais neste aparelho por até 7 dias após a última sincronização.</p>'));if(centerOfflineActive()&&page===6)$('content').querySelectorAll('button').forEach(b=>b.disabled=true)};
+render=function(){centerRender();centerBar();if(page===6)$('content').insertAdjacentHTML('beforeend',panel('Sobre o aplicativo','<p><b>EATECH OS · versão 66 PHP</b></p><p>Aplicativo criado por Erik Araujo.</p><p>Modo offline: dados locais neste aparelho por até 7 dias após a última sincronização.</p>'));if(centerOfflineActive()&&page===6)$('content').querySelectorAll('button').forEach(b=>b.disabled=true)};
 function centerShow(){pages[6]=accountInfo.role==='admin'?'Administração':'Minha conta';const nav=$('nav').querySelector('[data-page="6"]');if(nav)nav.innerHTML=svg(6)+esc(pages[6])+'<span class="chevron">›</span>';$('loginView').hidden=true;$('app').hidden=false;render()}
 function centerLockView(message){rows=[];ws={rev:0,empresa:{},clientes:[],estoque:[],despesas:[],servicos:[]};accountInfo={email:null,activated:false};editing=null;for(const d of document.querySelectorAll('dialog[open]'))d.close();$('app').hidden=true;$('loginView').hidden=false;$('loginMsg').textContent=message;$('content').innerHTML='';$('fields').innerHTML='';$('extra').innerHTML='';$('summaryBody').innerHTML='';$('clientDialogBody').innerHTML='';$('chargeBody').innerHTML=''}
 async function centerRestore(e){
@@ -102,12 +102,12 @@ async function centerRestore(e){
  centerOffline=true;accountInfo=centerState.profile;billingConfig=null;centerOverlay();centerShow()
 }
 async function centerRefresh(){
- if(localStorage.getItem('center-logout-pending')){centerLockView('Sessão encerrada neste aparelho.');return}
+ if(localStorage.getItem(OS_NAMESPACE+'logout-pending')){centerLockView('Sessão encerrada neste aparelho.');return}
  centerState=await centerRead().catch(()=>null);
  try{
   if(!navigator.onLine)throw new TypeError('Sem internet');
   const p=await centerFetch('auth/status');
-  if(localStorage.getItem('center-logout-pending')){centerLockView('Sessão encerrada neste aparelho.');return}
+  if(localStorage.getItem(OS_NAMESPACE+'logout-pending')){centerLockView('Sessão encerrada neste aparelho.');return}
   if(centerState&&centerState.profile.id!==p.id)await centerClear();
   accountInfo=p;centerNewLogin=false;centerOffline=false;billingConfig=null;
   await centerDrain();await centerSnapshot(p);centerShow()
@@ -120,14 +120,14 @@ async function centerRefresh(){
 reload=()=>centerSerial(centerRefresh);
 enter=()=>reload();
 api=async function(route,body){
- if(route==='auth/login'||route==='auth/register'){if(localStorage.getItem('center-logout-pending')){await centerNetApi('auth/logout',{});localStorage.removeItem('center-logout-pending')}const result=await centerNetApi(route,body);centerNewLogin=true;return result}
+ if(route==='auth/login'||route==='auth/register'){if(localStorage.getItem(OS_NAMESPACE+'logout-pending')){await centerNetApi('auth/logout',{});localStorage.removeItem(OS_NAMESPACE+'logout-pending')}const result=await centerNetApi(route,body);centerNewLogin=true;return result}
  if(centerOfflineActive())throw Error('Esta operação exige internet.');
  return centerNetApi(route,body)
 };
 async function centerEnable(){
  if(!await eaConfirm('Salvar dados de clientes e OS neste aparelho? Use somente um dispositivo pessoal protegido por senha. Os dados ficam disponíveis por até 7 dias sem conexão.'))return;
  try{await centerSerial(async()=>{
-  if(!navigator.serviceWorker?.controller||!await caches.match('/os/index.html',{cacheName:'eatech-os-static-v65'}))throw Error('A instalação offline ainda não terminou. Atualize o aplicativo online e tente novamente.');
+  if(!navigator.serviceWorker?.controller||!await caches.match(OS_SCOPE+'index.html',{cacheName:OS_CACHE}))throw Error('A instalação offline ainda não terminou. Atualize o aplicativo online e tente novamente.');
   const p=await centerFetch('auth/status'),[r,w]=await Promise.all([centerFetch('ordens'),centerFetch('workspace')]);
   const current=await centerRead();if(current&&current.profile.id!==p.id)await centerClear();
   const old=await centerRead();
@@ -160,7 +160,7 @@ async function centerSaveOrder(b){
   centerOverlay();return rows.find(x=>x.id===localId)||{id:localId,offlinePending:true}
  })
 }
-const centerChannel=typeof BroadcastChannel==='function'?new BroadcastChannel('eatech-os-session'):null;
+const centerChannel=typeof BroadcastChannel==='function'?new BroadcastChannel(OS_NAMESPACE+'session'):null;
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-center-discard]');if(!b)return;
  if(!await eaConfirm('Descartar somente esta alteração local? Se já foi enviada, o servidor pode ter salvado a OS. Nenhum pedido do servidor será apagado.'))return;
@@ -168,15 +168,15 @@ document.addEventListener('click',async e=>{
 });
 $('logout').onclick=async()=>{
  if(centerState?.queue.length&&!await eaConfirm('Sair e descartar as alterações pendentes deste aparelho?'))return;
- try{localStorage.setItem('center-logout-pending','1');await centerSerial(centerClear);centerChannel?.postMessage('logout');centerLockView('Você saiu da conta.');if(navigator.onLine){await centerNetApi('auth/logout',{});localStorage.removeItem('center-logout-pending')}}catch(e){$('loginMsg').textContent='Não foi possível concluir a saída. Conecte-se e tente novamente.'}
+ try{localStorage.setItem(OS_NAMESPACE+'logout-pending','1');await centerSerial(centerClear);centerChannel?.postMessage('logout');centerLockView('Você saiu da conta.');if(navigator.onLine){await centerNetApi('auth/logout',{});localStorage.removeItem(OS_NAMESPACE+'logout-pending')}}catch(e){$('loginMsg').textContent='Não foi possível concluir a saída. Conecte-se e tente novamente.'}
 };
 centerChannel?.addEventListener('message',e=>{if(e.data==='logout'){centerState=null;centerLockView('Sessão encerrada neste aparelho.')}});
 window.addEventListener('offline',()=>{centerOffline=true;if(centerState&&!centerUsable(centerState))centerLockView('Cópia offline expirada. Conecte-se para entrar.');centerBar()});
-window.addEventListener('online',()=>{if(localStorage.getItem('center-logout-pending')){centerNetApi('auth/logout',{}).then(()=>localStorage.removeItem('center-logout-pending')).catch(()=>{});return}if(!$('app').hidden&&!$('dialog').open&&!$('chargeDialog').open)reload().catch(e=>{if(e.status!==401)fail(e)})});
+window.addEventListener('online',()=>{if(localStorage.getItem(OS_NAMESPACE+'logout-pending')){centerNetApi('auth/logout',{}).then(()=>localStorage.removeItem(OS_NAMESPACE+'logout-pending')).catch(()=>{});return}if(!$('app').hidden&&!$('dialog').open&&!$('chargeDialog').open)reload().catch(e=>{if(e.status!==401)fail(e)})});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('app').hidden){if(!navigator.onLine&&centerState&&!centerUsable(centerState))centerLockView('Cópia offline expirada. Conecte-se para entrar.');else if(navigator.onLine&&!$('dialog').open)reload().catch(()=>{})}});
 (async()=>{
  try{
-  if(localStorage.getItem('center-logout-pending')){if(navigator.onLine){await centerNetApi('auth/logout',{});localStorage.removeItem('center-logout-pending')}return}
+  if(localStorage.getItem(OS_NAMESPACE+'logout-pending')){if(navigator.onLine){await centerNetApi('auth/logout',{});localStorage.removeItem(OS_NAMESPACE+'logout-pending')}return}
   if(!inviteToken)await enter()
  }catch(e){if(e.status!==401)$('loginMsg').textContent=e.message||'Conecte-se para entrar.'}
 })();
@@ -224,7 +224,7 @@ function centerPrintDoc(r,type){
  const c=ws.empresa||{},labels={os:'ORDEM DE SERVIÇO',quote:'ORÇAMENTO',report:'LAUDO TÉCNICO',receipt:'RECIBO',financial:'RESUMO FINANCEIRO'};
  const text=(label,value)=>value?'<p><b>'+label+':</b> '+esc(value)+'</p>':'';
  const paid=Number(r.recebido||0),total=Number(r.valor||0);
- $('print').innerHTML='<div style="display:flex;align-items:center;gap:20px;border-bottom:2px solid #16894a;padding-bottom:16px"><img src="/os/logo.svg?v=65" style="width:110px;height:auto"><div><h1>'+esc(c.nome||'EATECH OS')+'</h1>'+text('Documento',c.documento)+text('Contato',c.contato)+text('Endereço',c.endereco)+'</div></div><h2>'+labels[type]+' · '+esc(r.id<0?'RASCUNHO LOCAL':orderNumber(r))+'</h2>'+text('Emissão',date(today()))+text('Cliente',r.cliente)+text('Endereço',r.endereco)+text('Técnico',r.tecnico)+(r.offlinePending?'<p><b>Rascunho local — sincronização pendente.</b></p>':'')+(type==='receipt'?'<h3>Valor registrado como recebido: '+br(paid)+'</h3>'+text('Forma de pagamento',r.pagamento):text('Serviço',r.servico)+text('Equipamento',[r.equipamento,r.marca,r.modelo].filter(Boolean).join(' / '))+text('Defeito',r.defeito)+text('Diagnóstico',r.diagnostico)+text('Relatório técnico',r.relatorio)+((r.itens||[]).length?table(['Item','Quantidade','Unitário','Total'],r.itens.map(i=>[esc(i.nome),esc(i.quantidade),br(i.precoCentavos/100),br(Math.round(i.quantidade*i.precoCentavos)/100)])):'')+'<h3>Total: '+br(total)+'</h3>')+(type==='financial'?'<p>Recebido: '+br(paid)+' · Saldo: '+br(Math.max(0,total-paid))+'</p>':'')+text('Garantia',r.garantia||c.garantia)+text('Observações',r.nota)+'<p style="margin-top:56px">______________________________________<br>Assinatura / aceite do cliente</p><small>Gerado pelo EATECH OS</small>';window.print()
+ $('print').innerHTML='<div style="display:flex;align-items:center;gap:20px;border-bottom:2px solid #16894a;padding-bottom:16px"><img src="logo.svg?v=66" style="width:110px;height:auto"><div><h1>'+esc(c.nome||'EATECH OS')+'</h1>'+text('Documento',c.documento)+text('Contato',c.contato)+text('Endereço',c.endereco)+'</div></div><h2>'+labels[type]+' · '+esc(r.id<0?'RASCUNHO LOCAL':orderNumber(r))+'</h2>'+text('Emissão',date(today()))+text('Cliente',r.cliente)+text('Endereço',r.endereco)+text('Técnico',r.tecnico)+(r.offlinePending?'<p><b>Rascunho local — sincronização pendente.</b></p>':'')+(type==='receipt'?'<h3>Valor registrado como recebido: '+br(paid)+'</h3>'+text('Forma de pagamento',r.pagamento):text('Serviço',r.servico)+text('Equipamento',[r.equipamento,r.marca,r.modelo].filter(Boolean).join(' / '))+text('Defeito',r.defeito)+text('Diagnóstico',r.diagnostico)+text('Relatório técnico',r.relatorio)+((r.itens||[]).length?table(['Item','Quantidade','Unitário','Total'],r.itens.map(i=>[esc(i.nome),esc(i.quantidade),br(i.precoCentavos/100),br(Math.round(i.quantidade*i.precoCentavos)/100)])):'')+'<h3>Total: '+br(total)+'</h3>')+(type==='financial'?'<p>Recebido: '+br(paid)+' · Saldo: '+br(Math.max(0,total-paid))+'</p>':'')+text('Garantia',r.garantia||c.garantia)+text('Observações',r.nota)+'<p style="margin-top:56px">______________________________________<br>Assinatura / aceite do cliente</p><small>Gerado pelo EATECH OS</small>';window.print()
 }
 $('summaryDialog').addEventListener('click',e=>{if(!e.target.closest('[data-summary="print"]'))return;e.preventDefault();e.stopImmediatePropagation();const r=rows.find(x=>x.id===summaryId);if(r)centerDocDialog(r)},true);
 

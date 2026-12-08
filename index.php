@@ -9,7 +9,14 @@ header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
 header('X-Frame-Options: DENY');
 try{
- $route=trim(substr(parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH),strlen('/prumo/api/')),'/');
+ $path=parse_url($_SERVER['REQUEST_URI'],PHP_URL_PATH);
+ $base=appBase();
+ if(in_array($path,[$base.'/', $base.'/index.php', $base.'/index.html'],true)){
+  if($_SERVER['REQUEST_METHOD']!=='GET'&&$_SERVER['REQUEST_METHOD']!=='HEAD')err('Método inválido.',405);
+  if($base===''){header('Location: /os/',true,302);exit;}
+  header('Content-Type: text/html; charset=utf-8');readfile(__DIR__.'/os/index.html');exit;
+ }
+ $route=appApiRoute($path);
  $method=$_SERVER['REQUEST_METHOD'];$e=envconf();
  if($method!=='GET'&&!str_starts_with($route,'asaas/webhook/')){
   $origin=$_SERVER['HTTP_ORIGIN']??'';
@@ -36,7 +43,7 @@ try{
  if(str_starts_with($route,'asaas/webhook/'))handleWebhook($route,$b);
  $u=user();$t=$u['team'];
  if($route==='auth/status'&&$method==='GET')out(profile($u));
- if($route==='auth/logout'&&$method==='POST'){q('DELETE FROM co_sessions WHERE token=?',[hash('sha256',token())]);setcookie('center_session','',['expires'=>1,'path'=>'/','secure'=>true,'httponly'=>true,'samesite'=>'Strict']);out(['ok'=>true]);}
+ if($route==='auth/logout'&&$method==='POST'){q('DELETE FROM co_sessions WHERE token=?',[hash('sha256',token())]);setcookie(appCookieName(),'',['expires'=>1,'path'=>appCookiePath(),'secure'=>true,'httponly'=>true,'samesite'=>'Strict']);out(['ok'=>true]);}
  if($route==='auth/profile'&&$method==='POST'){$n=trim((string)($b['name']??''));if(strlen($n)<2||strlen($n)>100)err('Nome inválido.');q('UPDATE co_accounts SET name=? WHERE id=?',[$n,$u['id']]);$u['name']=$n;out(profile($u));}
  if($route==='auth/password'&&$method==='POST'){if(!password_verify((string)($b['current']??''),$u['pass']))err('Senha atual inválida.',400);$p=$b['password']??'';if(!is_string($p)||strlen($p)<8||strlen($p)>128)err('Senha inválida.');q('UPDATE co_accounts SET pass=? WHERE id=?',[password_hash($p,PASSWORD_DEFAULT),$u['id']]);q('DELETE FROM co_sessions WHERE account=?',[$u['id']]);out(issue($u));}
  if(str_starts_with($route,'team')){
