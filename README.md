@@ -90,3 +90,7 @@ Lista pesquisável sempre disponível, mesmo vazia. Administradores online podem
 ## V70 — Resumo e atendimento
 
 Botão verde abre a OS completa sem iniciar cobrança. Cartões por status mostram endereço e atalhos Maps/WhatsApp; pesquisa inclui endereço. GPS validado e vinculado ao endereço do atendimento. Campos não escalares rejeitados no PHP; proteção contra confirmações duplicadas e respostas antigas do checkout. Dados, offline e preços preservados.
+
+## V71 — Fluxo completo da OS
+
+Botão verde abre editor completo. Cartões exibem endereço, Maps e WhatsApp. Busca por endereço também com filtro técnico. Versão e verificação de atualização no menu. Proteção de confirmação de cobrança contra troca de conta/pedido. Dados offline preservados.

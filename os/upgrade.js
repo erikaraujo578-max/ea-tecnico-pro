@@ -18,7 +18,7 @@ $('quickOrder').onclick=()=>edit('os',{data:today(),situacao:'Pendente',priorida
 switchPage=function(i){menuOpen(false);orderTab='status';oldSwitch(i)};
 function statusRows(){return '<div class="statuslist">'+stages.map(s=>'<button data-action="group" data-id="'+esc(s)+'"><span class="dot '+statusColor(s)+'"></span><b>'+esc(s)+'</b><span class="count">'+rows.filter(r=>statusOf(r.situacao)===s).length+'</span><span class="chevron">›</span></button>').join('')+'</div>'}
 function orderContactData(r){
- const registered=knownClient(r),endereco=String(r.endereco||registered?.endereco||'').trim();
+ const registered=knownClient(r),endereco=(String(r.endereco||'').trim()||String(registered?.endereco||'').trim());
  const c={nome:r.cliente,clienteId:r.clienteId||registered?.id||'',contato:r.contato||registered?.contato||'',telefone:registered?.telefone||'',endereco};
  // Use coordinates only when they refer to the service address, not a different address in the customer profile.
  const g=(r.localizacao&&endereco&&fold(r.endereco)===fold(endereco)?r.localizacao:getLocation(c));
@@ -26,15 +26,15 @@ function orderContactData(r){
  return {c,gps};
 }
 function orderQuickLinks(r){
- const {c,gps}=orderContactData(r),maps=directions(c,gps),tel=clientPhone(c);
+ const {c,gps}=orderContactData(r),maps=directions(c,gps),tel=phone(c.contato)||clientPhone(c);
  const shortcut=(label,icon,url,cls)=>'<button type="button" class="'+cls+'" '+(url?'data-external="'+esc(url)+'"':'disabled aria-disabled="true"')+'>'+icon+'<span>'+label+'</span></button>';
  return '<div class="orderQuickLinks">'+shortcut('Maps',pin,maps,'orderMaps')+shortcut('WhatsApp',chatIcon,tel?'https://wa.me/'+tel:'','orderWhatsApp')+'</div>';
 }
 function orderCards(list){return list.length?'<div class="ordercards">'+list.map(r=>{
  const {c}=orderContactData(r);
- return '<article class="orderCardWrap"><button type="button" class="ordercard" data-action="os" data-id="'+esc(r.id)+'"><span class="statusline"><span class="dot '+statusColor(r.situacao)+'"></span>'+esc(statusOf(r.situacao))+'</span><b>'+esc(r.cliente)+'</b><small>Pedido n. '+esc(r.id<0?'Local (a sincronizar)':orderNumber(r))+'</small>'+(r.offlinePending?'<small class="offlinePending">Alteração local pendente</small>':'')+'<small>Criado em '+date(r.criado||r.data)+'</small><small class="orderAddress">'+pin+'<span>'+esc(c.endereco||'Endereço não cadastrado')+'</span></small><div class="ordercardfoot"><span>'+esc(r.servico||r.nota||r.referencia||r.equipamento||'Sem descrição do serviço')+'</span><strong>'+br(r.valor)+'</strong></div></button>'+orderQuickLinks(r)+'</article>';
+ return '<article class="orderCardWrap"><button type="button" class="ordercard" data-action="os" data-id="'+esc(r.id)+'"><span class="statusline"><span class="dot '+statusColor(r.situacao)+'"></span>'+esc(statusOf(r.situacao))+'</span><b>'+esc(r.cliente)+'</b><small>Pedido n. '+esc(r.id<0?'Local (a sincronizar)':orderNumber(r))+'</small>'+(r.offlinePending?'<small class="offlinePending">Alteração local pendente</small>':'')+'<small>Criado em '+date(r.criado||r.data)+'</small><small class="orderAddress">'+pin+'<span>'+esc(c.endereco||(orderContactData(r).gps?'Localização GPS cadastrada':'Endereço não cadastrado'))+'</span></small><div class="ordercardfoot"><span>'+esc(r.servico||r.nota||r.referencia||r.equipamento||'Sem descrição do serviço')+'</span><strong>'+br(r.valor)+'</strong></div></button>'+orderQuickLinks(r)+'</article>';
  }).join('')+'</div>':'<div class="empty">Nenhum pedido encontrado.</div>'}
-drawOrders=function(){if(!$('orderList'))return;const list=rows.filter(r=>(!day||r.data===day)&&(!filter||statusOf(r.situacao)===filter)&&catalogNormalize([r.id,r.cliente,r.servico,r.tecnico,r.equipamento,r.referencia,r.contato,r.endereco,knownClient(r)?.endereco].join(' ')).includes(catalogNormalize(query))).sort((a,b)=>page===2?((a.data||'9999')+' '+(a.inicio||'')).localeCompare((b.data||'9999')+' '+(b.inicio||'')):b.id-a.id);$('orderList').innerHTML=orderCards(list)};
+drawOrders=function(){if(!$('orderList'))return;const list=rows.filter(r=>(!day||r.data===day)&&(!filter||statusOf(r.situacao)===filter)&&catalogNormalize([r.id,r.cliente,r.servico,r.tecnico,r.equipamento,r.referencia,r.contato,orderContactData(r).c.endereco].join(' ')).includes(catalogNormalize(query))).sort((a,b)=>page===2?((a.data||'9999')+' '+(a.inicio||'')).localeCompare((b.data||'9999')+' '+(b.inicio||'')):b.id-a.id);$('orderList').innerHTML=orderCards(list)};
 render=function(){
  if(page!==1&&page!==8&&page!==9)oldRender();
  $('pageTitle').textContent=page===1&&orderTab==='group'?'Pedidos · '+filter:pages[page];
