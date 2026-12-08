@@ -1,5 +1,7 @@
 # EATECH OS V61 PHP/MySQL — versão candidata
 
+<p align="center"><img src="os/icon-512.png" width="150" alt="EATECH OS"></p>
+
 Aplicativo criado por Erik Araujo. Identidade EATECH. Porta experimental do backend V59 para PHP/MySQL, sem Node.js, npm, processos persistentes ou Composer. Não é atualização automática de um banco Node.js existente.
 
 ## Instalação na Hostinger (hPanel)
@@ -41,3 +43,9 @@ Esta edição PHP deve ser validada em sandbox antes de uso financeiro real. Nã
 ## Interface
 
 A identidade visual usa a logo EATECH OS fornecida pelo autor. Veja a configuração e o fluxo na documentação acima. As capturas da edição Node anterior não representam a nova identidade e foram retiradas do README.
+
+### Tela de entrada
+
+Captura real da edição V61 em execução, sem dados pessoais.
+
+<img src="docs/screenshots/login.png" width="320" alt="Tela de login EATECH OS">
