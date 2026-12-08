@@ -1,0 +1,10 @@
+Options -Indexes
+DirectoryIndex index.php index.html
+RewriteEngine On
+RewriteRule ^(?:app|storage)(?:/|$) - [F,L,NC]
+RewriteRule (^|/)\. - [F,L]
+RewriteRule ^prumo/api(?:/.*)?$ index.php [L,QSA]
+RewriteRule ^$ os/ [R=302,L]
+<FilesMatch "(^\.|\.sql$|\.md$)">
+Require all denied
+</FilesMatch>

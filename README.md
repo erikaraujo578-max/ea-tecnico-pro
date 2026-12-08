@@ -1,71 +1,43 @@
-# EA Técnico Pro — Open Source
+# EATECH OS V61 PHP/MySQL — versão candidata
 
-Sistema gratuito de gestão de assistência técnica e ordens de serviço, com hospedagem própria. Interface responsiva em português, tema claro/escuro, sem dependência do EA MCP ou de servidor de terceiros.
+Aplicativo criado por Erik Araujo. Identidade EATECH. Porta experimental do backend V59 para PHP/MySQL, sem Node.js, npm, processos persistentes ou Composer. Não é atualização automática de um banco Node.js existente.
 
-## Recursos
+## Instalação na Hostinger (hPanel)
 
-- Pedidos e orçamentos, inclusive sem serviços ou peças; acompanhamento por status.
-- Clientes agrupados por endereço, ficha individual e histórico de OS.
-- Coordenadas manuais ou GPS no cadastro; rota no Google Maps, telefone e WhatsApp.
-- Agenda, catálogo de serviços, peças e estoque, financeiro, checklist e fotos.
-- Impressão de OS e recibos, exportação CSV pelo navegador.
+1. Crie site PHP e ative SSL. Use PHP 8.2+ com PDO MySQL, cURL, fileinfo e JSON.
+2. Crie banco MySQL e usuário com permissões sobre esse banco. Anote host, banco, usuário e senha.
+3. Extraia o conteúdo da pasta EATECH-OS-PHP na raiz public_html do domínio ou subdomínio dedicado (não em subpasta). Inclua arquivos ocultos .htaccess e .env.example.
+4. Copie .env.example para .env pelo gerenciador de arquivos. Edite APP_URL, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD e STORAGE_LIMIT_GB. Senhas com caracteres especiais podem ser colocadas entre aspas duplas no formato INI. Use HTTPS e origem sem barra final. Não publique o .env em GitHub.
+5. Acesse https://seu-dominio/prumo/api/install/status. Cria as tabelas automaticamente; não cria conta padrão. Confirme que acessar /.env, /app/db.php e /storage/ pelo navegador devolve 403/404 antes de cadastrar dados.
+6. Abra /os/ e crie a primeira conta; ela é administradora da sua própria empresa. Configure o Asaas em sandbox e o webhook mostrado na administração.
+7. Instale o PWA no navegador. Ative o modo offline enquanto conectado.
 
-## Instalação rápida — copie e cole
+## Armazenamento
 
-Requisitos: Node.js 20 ou superior, npm e Git. Em um terminal Linux, VPS, aaPanel ou Termux, execute:
+30 GB padrão, ajustável em Administração. No Single (10 GB de disco), sugere-se configurar STORAGE_LIMIT_GB=8 antes do primeiro cadastro e deixar margem para backups e banco. MySQL tem cota independente. As fotos são arquivos JPEG até 2 MB, vinculados à OS no MySQL; até 30 por OS. Primeiro salve a OS, depois fotografe. A captura exige internet. Aviso acima de 80%; limite bloqueia novos anexos, ou, se habilitado, apaga apenas fotos mais antigas da própria empresa necessárias à nova gravação. A exclusão é definitiva; mantenha backup. Dados essenciais de OS e financeiro são preservados mesmo acima do limite lógico. O limite não reserva disco real. Espaço informado pelo PHP pode não refletir cota compartilhada do provedor.
 
-~~~bash
-git clone https://github.com/erikaraujo578-max/ea-tecnico-pro.git && cd ea-tecnico-pro && npm ci && npm start
-~~~
+STORAGE_PATH pode apontar para diretório privado fora de public_html, com permissão de escrita pelo PHP; recomendado. Se usar pasta storage incluída, o .htaccess impede acesso direto. Faça backup do MySQL e armazenamento de fotos juntos. Nunca copie banco ou credenciais reais para ZIP público.
 
-O servidor inicia automaticamente em **0.0.0.0:3000**, sem precisar alterar nenhum arquivo. Acesse pelo IP do servidor na rede, na porta 3000, ou por http://localhost:3000 no próprio servidor. O terminal deve permanecer aberto, a menos que você utilize um gerenciador de processos.
+## Observações de validação
 
-Se preferir baixar o ZIP, extraia-o em um diretório privado e execute dentro da pasta:
+Porta candidata: frontend herdado, backend PHP novo, contas, convites, ordens, clientes, estoque, agenda, relatórios, fila offline de OS, fotos e rotas Asaas. Não há migração automática das contas, hashes, pagamentos ou fotos da edição Node. Teste em banco novo, ambiente sandbox e aparelho real antes de produção. Sintaxe PHP 8.3 aprovada e testes de API com MariaDB 10.11 real aprovados: criação das tabelas, contas, convites, permissões, isolamento, ordens, idempotência, upload/consulta de anexos, limite e limpeza automática. Integração Asaas, Apache/hPanel e navegador ainda não validados ponta a ponta; não substitua o servidor em uso por este pacote sem backup e testes. As configurações das notificações são verificadas antes de emitir boleto; confirmação de configuração não garante entrega. Valores mínimos e canais dependem do Asaas. Faturas antigas não são reenviadas automaticamente.
 
-~~~bash
-npm ci && npm start
-~~~
+O MySQL usa tabelas co_accounts, co_sessions, co_invites, co_state, co_photos e co_rate. co_state armazena o documento da empresa (JSON) com transações InnoDB; adequado a instalações pequenas, mas requer normalização adicional para volumes muito grandes. Fotos não ocupam BLOBs no banco. A sessão exige HTTPS. O cache offline fica disponível por até 7 dias, apenas após ativação em aparelho pessoal. Não cria cobranças offline.
 
-## Instalação pelo aaPanel
+## Integração Asaas — configuração e fluxo
 
-1. Instale o Node.js 20 ou superior no painel.
-2. Baixe ou clone o projeto em um diretório privado (fora da raiz pública do site).
-3. No gerenciador de projetos Node.js, selecione a pasta, instale as dependências com npm ci e configure o comando npm start e a porta 3000.
-4. Ative inicialização automática e reinício em caso de falha no gerenciador de processos.
-5. Crie um domínio com proxy reverso para http://127.0.0.1:3000. Encaminhe todo o domínio, incluindo /agenda-pro e /prumo/api. Configure HTTPS.
-6. Abra o domínio e clique em **Criar nova equipe**. Guarde a chave de acesso em Minha empresa.
+O administrador escolhe Sandbox ou Produção em Administração > Gateway de pagamento. Cada empresa informa a própria chave de API, que fica armazenada no banco privado do servidor; não é devolvida pela API de configuração. O repositório não inclui chaves, contas, clientes, OS ou cobranças reais. Use HTTPS e não publique o arquivo .env.
 
-### Configuração opcional
+- Pix: QR Code e copia e cola obtidos diretamente do Asaas.
+- A prazo: boleto único ou até 24 parcelas mensais, com primeiro vencimento escolhido na finalização da OS e mínimo local de R$ 10 por boleto.
+- Carnê: PDF oficial do Asaas, quando a conta tem permissão de leitura de parcelamento.
+- Cartão: link de cobrança seguro do gateway.
+- Avisos: configura WhatsApp, SMS, e-mail e ligação em atraso conforme os contatos e eventos disponíveis; valida a configuração antes de emitir boleto. Tarifas e entregas dependem do Asaas.
+- Webhook: configure a URL e o token exibidos no painel. O backend verifica o token e consulta o pagamento no Asaas antes de atualizar o financeiro. Comprovantes não confirmam recebimento.
+- O modo offline permite consultar OS e registrar alterações sem cobrança. Pagamentos exigem internet.
 
-PORT (padrão 3000), HOST (padrão 0.0.0.0), DATA_DIR (padrão data/ dentro do projeto). Por exemplo, para usar outra porta:
+Esta edição PHP deve ser validada em sandbox antes de uso financeiro real. Não foram feitos testes de cobrança real na nova edição. O pacote é uma instalação limpa e não inclui migração de senhas ou dados da edição Node anterior.
 
-~~~bash
-PORT=8080 npm start
-~~~
+## Interface
 
-**Segurança:** 0.0.0.0 escuta em todas as interfaces IPv4. Em produção, mantenha a porta 3000 bloqueada para a internet no firewall e publique apenas o domínio HTTPS pelo proxy reverso. Alternativamente, use HOST=127.0.0.1 npm start para acesso somente pelo proxy local. GPS no navegador remoto exige HTTPS e permissão do usuário. Não execute o serviço como root.
-
-## Dados e segurança
-
-A instalação inicia vazia. Dados de clientes, ordens e fotos ficam em DATA_DIR, fora da pasta pública. Faça backups regulares dessa pasta, de preferência com o serviço parado; não publique os backups no GitHub. Use HTTPS, restrinja o acesso à aplicação e execute o Node com usuário sem privilégios administrativos. A autenticação utiliza uma chave compartilhada por equipe, não contas individuais; não compartilhe a chave publicamente. O armazenamento JSON foi pensado para uma instância Node, não para múltiplas réplicas concorrentes. Não é um sistema fiscal nem possui auditoria independente de segurança. GPS depende da permissão do navegador. Integrações de rota e contato abrem aplicativos externos.
-
-## Capturas de tela
-
-As imagens abaixo são de uma instalação isolada com dados fictícios.
-
-![Início](docs/screenshots/inicio.png)
-![Pedidos](docs/screenshots/pedidos.png)
-![Ficha do cliente](docs/screenshots/cliente.png)
-![Edição de pedido](docs/screenshots/ordem.png)
-
-## Código e testes
-
-- server.js e routes.js: servidor HTTP e API.
-- public/: interface web.
-- tests/: testes de integração da API, executados com npm test.
-
-Esta distribuição contém a versão **web**. Use-a no navegador do celular ou computador; não inclui o APK assinado da instalação original nem suas credenciais.
-
-## Licença
-
-MIT. Gratuito para uso, estudo, modificação, distribuição e hospedagem própria, conforme LICENSE.
+A identidade visual usa a logo EATECH OS fornecida pelo autor. Veja a configuração e o fluxo na documentação acima. As capturas da edição Node anterior não representam a nova identidade e foram retiradas do README.

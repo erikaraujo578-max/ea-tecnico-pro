@@ -52,3 +52,76 @@ body.dark button,body.dark input,body.dark textarea,body.dark select{background:
 @media(max-width:360px){.contactTriplet button{font-size:11px;gap:3px}.contactTriplet button svg{width:14px;height:14px}.gpsActions{grid-template-columns:1fr}}
 
 .gpsCoords.gpsSingle{grid-template-columns:minmax(0,1fr)}.gpsSingle input{font-variant-numeric:tabular-nums}
+
+/* Login and payment checkout */
+#emailFields,#legacyFields{display:grid;gap:12px}#loginToggle{width:100%;font-size:13px}
+#chargeDialog{width:min(540px,96vw);max-height:94dvh;padding:0;background:var(--bg);color:var(--text)}
+#chargeDialog .clientDialogHead{position:sticky;top:0;z-index:4;background:var(--bg);border-bottom:1px solid var(--line);margin:0;padding:12px 16px;justify-content:space-between;height:auto}
+#chargeBody{padding:18px}.chargeAmount{display:grid;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:20px;text-align:center;margin-bottom:12px}.chargeAmount strong{font-size:32px}.paidState{color:#48b983}.pixQR{display:grid;place-items:center;padding:15px}.pixQR img{width:min(260px,100%);height:auto;aspect-ratio:1;background:white;padding:10px;border-radius:12px}.billingCard{width:100%;display:grid;gap:5px;text-align:left;margin:8px 0;padding:13px}.billingCard small{color:var(--muted)}#chargeMsg,#authMsg,#asaasConfigMsg{overflow-wrap:anywhere}.clientform button{min-height:42px}#chargeBody input,#chargeBody textarea{margin-bottom:8px}#chargeBody a{display:block;margin:10px 0}
+@media(max-width:780px){#chargeDialog{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}#chargeBody{padding:16px 14px 32px}#chargeDialog .clientDialogHead{min-height:60px}}
+@media print{#chargeDialog{display:none!important}}
+
+/* Explicit payment methods, visible even before configuring Asaas */
+.paymentChoices{display:grid;gap:8px}.paymentChoice{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);cursor:pointer;color:var(--text)}.paymentChoice input{width:19px!important;height:19px!important;margin:0!important;flex:none;accent-color:var(--accent)}.paymentChoice span{display:grid;gap:3px}.paymentChoice b{font-size:15px}.paymentChoice small{color:var(--muted);font-size:12px}.paymentChoice:has(input:checked){border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}#chargeForm h3{margin:0;font-size:17px}
+
+/* Progressive web app */
+[data-pwa-install]{width:100%;min-height:44px;margin-top:8px;color:var(--accent)}
+[data-pwa-install][hidden],#pwaBanner[hidden],#pwaUpdate[hidden]{display:none!important}
+#pwaHelp{width:min(430px,94vw);background:var(--bg);color:var(--text)}
+.pwahelpbody{display:grid;gap:14px;padding:20px;text-align:center}.pwahelpbody img{justify-self:center;border-radius:18px}.pwahelpbody p{line-height:1.6}
+#pwaBanner{position:fixed;z-index:1000;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));max-width:550px;margin:auto;padding:10px 14px;background:#30334d;color:#fff;border:1px solid #7770bc;border-radius:12px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px #0005;font-size:13px}#pwaBanner span{flex:1}#pwaUpdate{padding:8px 12px;background:#5147a6;color:#fff}
+@media(display-mode:standalone){body{overscroll-behavior-y:contain}[data-pwa-install]{display:none!important}}
+
+/* Quick order viewer and direct client selection */
+.clientSplit{display:flex;align-items:stretch;gap:8px;margin-bottom:8px}
+.clientSplit .clientlistrow{flex:1;width:0;min-width:0;margin:0}
+.pickDirect{flex:0 0 64px;display:grid;place-items:center;background:var(--panel);color:var(--accent);border-radius:12px}
+.pickDirect svg{width:30px;height:30px}
+.ordercardfoot{gap:12px;align-items:flex-start!important}.ordercardfoot span{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650;color:var(--text)}.ordercardfoot strong{flex:none}
+#summaryDialog{width:min(640px,96vw);max-height:94dvh;background:var(--bg);color:var(--text);border:1px solid var(--line);padding:0;border-radius:18px;overflow:auto}
+.summaryHead{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--panel);padding:13px 14px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}.summaryHead>div{flex:1;text-align:center}.summaryHead h2{margin:0;font-size:18px}.summaryHead small{color:var(--muted)}.summaryHead button{padding:10px 13px;min-height:44px}
+#summaryTabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:70px;z-index:4}
+#summaryTabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;display:grid;justify-items:center;gap:3px;padding:12px 4px;font-size:13px}#summaryTabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+#summaryTabs svg{width:23px;height:23px}
+#summaryBody{padding:16px 16px 24px;min-height:40vh}.summaryStatus{display:flex;align-items:center;gap:10px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.summaryField{padding:12px 0}.summaryField small{font-size:13px;color:var(--muted);font-weight:650}.summaryField p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}.summaryClient{display:flex;text-align:left;width:100%;justify-content:space-between;align-items:center;border:0;padding:5px 0;background:transparent}.summaryClient>span:first-child{min-width:0}.summaryArrow{color:var(--accent);font-size:30px}.summaryItem{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.summaryItem small{display:block;color:var(--muted)}
+#summaryFooter{position:sticky;bottom:0;z-index:4;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom))}.summaryTotal{text-align:center;color:var(--accent);padding:3px 0 10px}.summaryButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.summaryButtons button{min-height:48px;font-size:14px}
+@media(max-width:780px){#summaryDialog{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;border:0;border-radius:0;display:flex;flex-direction:column}#summaryDialog:not([open]){display:none}#summaryBody{flex:1;overflow:auto;min-height:0}.summaryHead,#summaryTabs,#summaryFooter{position:static;flex-shrink:0}}
+@media print{#summaryDialog{display:none!important}}
+
+/* Payment actions */
+.billRow{display:flex;align-items:stretch;gap:7px;margin:8px 0}.billRow .billingCard{flex:1;min-width:0;margin:0}.billMenu{position:relative;flex:none;align-self:center}.billMenu summary{list-style:none;display:grid;place-items:center;min-width:44px;min-height:48px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel);cursor:pointer}.billMenu summary::-webkit-details-marker{display:none}.billMenu summary svg{width:24px;height:24px}.billMenuItems{position:absolute;z-index:12;top:100%;right:0;width:220px;padding:6px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px #0005}.billMenuItems button{display:block;width:100%;text-align:left;padding:12px;border:0;background:transparent}.dangerAction{color:#f48b91!important}.chargeMenuBar{display:flex;justify-content:flex-end;margin-bottom:8px}.billingFilter{justify-content:flex-end}
+
+/* Compact order action menu */
+.summaryHead{overflow:visible}.summaryHead .orderActions{z-index:15}.summaryHead .orderActions summary{border:0;background:transparent;min-width:44px;min-height:44px}.summaryHead .orderActions .billMenuItems{width:190px}.summaryHead .orderActions .billMenuItems button{font-size:15px;min-height:44px}.summaryClient{padding:10px 14px;margin:10px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px}.summaryClient .summaryField{padding:4px 0}.summaryButtons{align-items:stretch}
+@media(max-width:780px){#summaryFooter{display:block!important}#summaryFooter .summaryTotal{display:block;width:100%;padding:3px 0 8px}#summaryFooter .summaryButtons{width:100%;display:grid;grid-template-columns:1fr 1fr}#summaryFooter .summaryButtons button{min-width:0;white-space:normal}}
+
+/* Consistent in-app confirmations instead of browser dialogs */
+dialog.eaConfirmDialog{position:fixed!important;inset:0!important;margin:auto!important;width:min(350px,calc(100vw - 36px))!important;height:auto!important;max-height:88dvh!important;padding:0!important;border:1px solid var(--line)!important;border-radius:22px!important;background:var(--panel)!important;color:var(--text)!important;box-shadow:0 16px 60px #0006;overflow:auto}
+.eaConfirmDialog::backdrop{background:#0009;backdrop-filter:blur(2px)}
+.eaConfirmInner{display:grid;gap:12px;padding:24px;text-align:center}
+.eaConfirmIcon{width:52px;height:52px;margin:auto;border-radius:16px;background:#7964bc25;color:var(--accent);display:grid;place-items:center}.eaConfirmIcon svg{width:27px;height:27px}
+.eaConfirmInner h2{margin:0;font-size:20px}.eaConfirmInner p{margin:0;line-height:1.5;font-size:15px;color:var(--muted);overflow-wrap:anywhere;white-space:pre-wrap}
+.eaConfirmActions{display:flex;gap:10px;margin-top:8px}.eaConfirmActions button{flex:1;min-height:46px;border-radius:11px}
+.eaDestructive .eaConfirmIcon{color:#f87171;background:#ef444420}.eaDestructive .eaConfirmActions .primary{background:#b83b49;color:#fff}
+
+/* Confirmation dialog stays compact on mobile. */
+html body dialog.eaConfirmDialog[open]{display:block!important;min-height:0!important;height:max-content!important;max-height:calc(100dvh - 48px)!important;inset:0!important;margin:auto!important;align-self:center!important;flex:none!important}
+.eaConfirmInner{min-height:0!important;height:auto!important;padding:20px!important;gap:10px!important}.eaConfirmActions{margin-top:4px}
+.boletoPanel{padding:15px;border:1px solid var(--line);background:var(--panel);border-radius:14px;margin:12px 0}.boletoPanel h3{margin:0 0 10px}.boletoMeta{display:grid;grid-template-columns:1fr auto;gap:8px;padding-bottom:12px}.boletoPanel .boletoLink{display:block;text-align:center;padding:13px;border-radius:10px;text-decoration:none;background:#5147a6;color:white}.boletoPanel input{font-variant-numeric:tabular-nums}
+
+/* Company members and invitations */
+#accountNameField[hidden],#inviteInfo[hidden],#summaryDelete[hidden]{display:none!important}
+.teamMember{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:12px 0}.teamMember span{min-width:0;overflow-wrap:anywhere}.teamMember small{display:block;color:var(--muted);margin-top:3px}.teamMember button{flex:none}#inviteResult input{margin:8px 0}#inviteResult button{margin:4px}
+
+#installmentField[hidden]{display:none!important}#installmentField{padding:12px;border:1px solid var(--line);border-radius:12px}#installmentPreview{color:var(--muted);font-size:14px}
+
+#installmentField{grid-column:1/-1;margin:2px 0 8px;padding:14px}#installmentField[hidden]{display:none!important}
+
+/* Center OS identity */
+.brand img{width:76px!important;height:52px!important;object-fit:contain!important;background:white!important;border-radius:9px!important;padding:4px!important}.brand b{color:#19a75b!important}
+#centerOfflineBar{margin:10px 12px;padding:12px;border:1px solid var(--line);background:var(--panel);border-radius:13px}
+#centerOfflineBar[hidden]{display:none!important}.centerOfflineStatus{display:grid;gap:4px}.centerOfflineStatus small,.centerQueue small{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.centerOfflineActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.centerOfflineActions button{min-height:40px;font-size:13px}.centerQueue{display:grid;gap:5px;border-top:1px solid var(--line);padding:10px 0}.centerQueue button{justify-self:start}.centerQueue b{font-size:14px}#centerOfflineBar details{margin-top:8px}
+.centerReportFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:10px 0}.centerReportFilters label{display:grid;gap:4px;color:var(--muted);font-size:13px}.centerReportFilters input,.centerReportFilters select{width:100%;min-width:0}.centerDocumentDialog .clientform{padding:14px}.centerDocumentDialog{max-width:460px;width:calc(100% - 24px)}
+.storageMeter{display:grid;gap:8px;padding:8px 0}.storageMeter progress{width:100%;height:14px;accent-color:#18a05a}.storageMeter small{color:var(--muted)}.storageWarning{padding:10px;margin:8px 12px;border:1px solid #d59a42;border-radius:10px;color:#d59a42}.storageWarning[hidden]{display:none!important}.storageToggle{display:flex!important;align-items:center;gap:10px}.storageToggle input{width:auto!important}
+
+.brand img{width:64px!important;height:64px!important;padding:0!important;background:#031324!important;border-radius:12px!important}.brand b{color:#03c9ef!important}
