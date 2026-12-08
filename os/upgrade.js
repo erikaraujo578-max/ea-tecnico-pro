@@ -38,7 +38,8 @@ render=function(){
  if(page!==1&&page!==8&&page!==9)oldRender();
  $('pageTitle').textContent=page===1&&orderTab==='group'?'Pedidos · '+filter:pages[page];
  $('companyMenu').textContent=ws.empresa.nome||'Minha empresa';
- $('fixedAction').hidden=![0,1].includes(page);
+ $('fixedAction').hidden=page!==1;
+ document.body.classList.toggle('homeClean',page===0);
  $('quickOrder').textContent=page===1?'Novo pedido':'Criar novo pedido';
  $('bottom').hidden=false;
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',+b.dataset.page===page));

@@ -1,8 +1,8 @@
 'use strict';
 const SCOPE=new URL(self.registration.scope).pathname;
 const PREFIX='eatech-os'+':'+SCOPE+':static-';
-const CACHE=PREFIX+'v73';
-const STATIC=['index.html','offline.html','scope.js?v=73','app.js?v=73','upgrade.js?v=73','clientes.js?v=73','billing.js?v=73','reports.js?v=73','storage.js?v=73','offline.js?v=73','pwa.js?v=73','style.css?v=73','logo.svg?v=73','manifest.webmanifest?v=73','icon-180.png?v=73','icon-192.png?v=73','icon-512.png?v=73','icon-maskable-512.png?v=73','icon-192.png'].map(p=>SCOPE+p);
+const CACHE=PREFIX+'v74';
+const STATIC=['index.html','offline.html','scope.js?v=74','app.js?v=74','upgrade.js?v=74','clientes.js?v=74','billing.js?v=74','reports.js?v=74','storage.js?v=74','offline.js?v=74','pwa.js?v=74','style.css?v=74','logo.svg?v=74','manifest.webmanifest?v=74','icon-180.png?v=74','icon-192.png?v=74','icon-512.png?v=74','icon-maskable-512.png?v=74','icon-192.png'].map(p=>SCOPE+p);
 const allowed=new Set(STATIC);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC.map(u=>new Request(u,{cache:'reload',credentials:'omit'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const n of await caches.keys())if(n.startsWith(PREFIX)&&n!==CACHE)await caches.delete(n);await self.clients.claim()})()));

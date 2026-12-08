@@ -102,3 +102,7 @@ Botão verde abre editor completo. Cartões exibem endereço, Maps e WhatsApp. B
 ## V73 — Barra de navegação PWA
 
 Manifesto com cor neutra e meta theme-color acompanha tema claro/escuro. Os controles de navegação do Android continuam sob controle do sistema.
+
+## V74 — Início mais limpo
+
+Remove o botão fixo de novo pedido do Início, mantém atalho e botão da página Pedidos; ajusta margem inferior.
