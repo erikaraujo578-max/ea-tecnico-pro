@@ -1,108 +1,124 @@
-# EATECH OS V66 PHP/MySQL
-
 <p align="center"><img src="docs/branding/banner.png" width="100%" alt="EATECH OS — Gestão de assistência técnica"></p>
 
-Aplicativo criado por Erik Araujo. Identidade EATECH. Porta experimental do backend V59 para PHP/MySQL, sem Node.js, npm, processos persistentes ou Composer. Não é atualização automática de um banco Node.js existente.
+<h1 align="center">EATECH OS</h1>
 
-## Instalação na Hostinger (hPanel)
+<p align="center">Ordens de serviço, agenda, clientes, estoque e financeiro em uma única plataforma.</p>
+<p align="center"><strong>PHP · MySQL · PWA · Código aberto</strong></p>
 
-1. Crie site PHP e ative SSL. Use PHP 8.2+ com PDO MySQL, cURL, fileinfo e JSON.
-2. Crie banco MySQL e usuário com permissões sobre esse banco. Anote host, banco, usuário e senha.
-3. Extraia o conteúdo da pasta EATECH-OS-PHP em public_html ou em uma subpasta, como public_html/os. Inclua arquivos ocultos .htaccess e .env.example.
-4. Copie .env.example para .env pelo gerenciador de arquivos. Edite APP_URL, DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD e STORAGE_LIMIT_GB. Senhas com caracteres especiais podem ser colocadas entre aspas duplas no formato INI. Use HTTPS e origem sem barra final. Não publique o .env em GitHub.
-5. Acesse https://seu-dominio/SEU_PREFIXO/prumo/api/install/status (sem prefixo na raiz). Cria as tabelas automaticamente; não cria conta padrão. Confirme que acessar /.env, /app/db.php e /storage/ pelo navegador devolve 403/404 antes de cadastrar dados.
-6. Abra o endereço configurado e crie a primeira conta; ela é administradora da sua própria empresa. Configure o Asaas em sandbox e o webhook mostrado na administração.
-7. Instale o PWA no navegador. Ative o modo offline enquanto conectado.
+## Sobre
 
-## Armazenamento
+EATECH OS é um sistema de gestão de assistência técnica desenvolvido por Erik Araujo. Funciona em computadores e celulares e pode ser instalado como PWA. Não requer Node.js, npm, Composer ou um processo de aplicação permanente.
 
-30 GB padrão, ajustável em Administração. No Single (10 GB de disco), sugere-se configurar STORAGE_LIMIT_GB=8 antes do primeiro cadastro e deixar margem para backups e banco. MySQL tem cota independente. As fotos são arquivos JPEG até 2 MB, vinculados à OS no MySQL; até 30 por OS. Primeiro salve a OS, depois fotografe. A captura exige internet. Aviso acima de 80%; limite bloqueia novos anexos, ou, se habilitado, apaga apenas fotos mais antigas da própria empresa necessárias à nova gravação. A exclusão é definitiva; mantenha backup. Dados essenciais de OS e financeiro são preservados mesmo acima do limite lógico. O limite não reserva disco real. Espaço informado pelo PHP pode não refletir cota compartilhada do provedor.
+## Funcionalidades
 
-STORAGE_PATH pode apontar para diretório privado fora de public_html, com permissão de escrita pelo PHP; recomendado. Se usar pasta storage incluída, o .htaccess impede acesso direto. Faça backup do MySQL e armazenamento de fotos juntos. Nunca copie banco ou credenciais reais para ZIP público.
+| Módulo | Recursos |
+| --- | --- |
+| Ordens de serviço | Pedidos por status, histórico de ações, técnico responsável, agenda, fotos, checklist e documentos |
+| Clientes | Cadastro, endereço, localização GPS salva, WhatsApp e telefone |
+| Catálogo | Cadastro e pesquisa de produtos e serviços, seleção múltipla e 22 unidades de medida |
+| Preços | Valores à vista e a prazo por unidade, quantidades fracionadas e recálculo na finalização |
+| Financeiro | Recebimentos, custos, relatórios, exportação CSV e integração Asaas |
+| Equipe | Administradores, técnicos, convites individuais de 24 horas e permissões |
+| Offline | Consulta e edição de OS, fila local, sincronização e controle no menu Offline |
+| PWA | Instalação pelo navegador, temas claro/escuro e verificação de atualizações |
 
-## Observações de validação
+## Instalação por Git
 
-Porta candidata: frontend herdado, backend PHP novo, contas, convites, ordens, clientes, estoque, agenda, relatórios, fila offline de OS, fotos e rotas Asaas. Não há migração automática das contas, hashes, pagamentos ou fotos da edição Node. Teste em banco novo, ambiente sandbox e aparelho real antes de produção. Sintaxe PHP 8.3 aprovada e testes de API com MariaDB 10.11 real aprovados: criação das tabelas, contas, convites, permissões, isolamento, ordens, idempotência, upload/consulta de anexos, limite e limpeza automática. Integração Asaas, Apache/hPanel e navegador ainda não validados ponta a ponta; não substitua o servidor em uso por este pacote sem backup e testes. As configurações das notificações são verificadas antes de emitir boleto; confirmação de configuração não garante entrega. Valores mínimos e canais dependem do Asaas. Faturas antigas não são reenviadas automaticamente.
+### Pré-requisitos
 
-O MySQL usa tabelas co_accounts, co_sessions, co_invites, co_state, co_photos e co_rate. co_state armazena o documento da empresa (JSON) com transações InnoDB; adequado a instalações pequenas, mas requer normalização adicional para volumes muito grandes. Fotos não ocupam BLOBs no banco. A sessão exige HTTPS. O cache offline fica disponível por até 7 dias, apenas após ativação em aparelho pessoal. Não cria cobranças offline.
+- Linux com Apache ou LiteSpeed, HTTPS, mod_rewrite e suporte a .htaccess.
+- PHP 8.2+ no terminal e no servidor web; extensões PDO MySQL, cURL, fileinfo e JSON.
+- Git, Bash e acesso ao terminal/SSH.
+- Banco MySQL/MariaDB vazio, criado no painel com usuário autorizado nesse banco.
+- PHP executando como o proprietário dos arquivos ou com permissões de grupo adequadas.
 
-## Integração Asaas — configuração e fluxo
+Execute este comando para instalar em public_html/os:
 
-O administrador escolhe Sandbox ou Produção em Administração > Gateway de pagamento. Cada empresa informa a própria chave de API, que fica armazenada no banco privado do servidor; não é devolvida pela API de configuração. O repositório não inclui chaves, contas, clientes, OS ou cobranças reais. Use HTTPS e não publique o arquivo .env.
+~~~bash
+cd "$HOME" && git clone --depth 1 https://github.com/erikaraujo578-max/ea-tecnico-pro.git eatech-os-installer && bash eatech-os-installer/install.sh "$HOME/public_html/os"
+~~~
 
-- Pix: QR Code e copia e cola obtidos diretamente do Asaas.
-- A prazo: boleto único ou até 24 parcelas mensais, com primeiro vencimento escolhido na finalização da OS e mínimo local de R$ 10 por boleto.
-- Carnê: PDF oficial do Asaas, quando a conta tem permissão de leitura de parcelamento.
-- Cartão: link de cobrança seguro do gateway.
-- Avisos: configura WhatsApp, SMS, e-mail e ligação em atraso conforme os contatos e eventos disponíveis; valida a configuração antes de emitir boleto. Tarifas e entregas dependem do Asaas.
-- Webhook: configure a URL e o token exibidos no painel. O backend verifica o token e consulta o pagamento no Asaas antes de atualizar o financeiro. Comprovantes não confirmam recebimento.
-- O modo offline permite consultar OS e registrar alterações sem cobrança. Pagamentos exigem internet.
+Altere o destino conforme sua hospedagem. O instalador solicita domínio HTTPS, prefixo (/os), host, porta, banco, usuário, senha e limite de armazenamento. A senha não é exibida. O script valida a conexão, cria as tabelas e publica apenas o código necessário, sem .git. Recusa destinos não vazios e bancos com tabelas. O clone permanece fora de public_html.
 
-Esta edição PHP deve ser validada em sandbox antes de uso financeiro real. Não foram feitos testes de cobrança real na nova edição. O pacote é uma instalação limpa e não inclui migração de senhas ou dados da edição Node anterior.
+No aaPanel, use o caminho real do site, por exemplo /www/wwwroot/seu-dominio/os. O instalador não instala PHP, MySQL ou SSL e não altera a configuração do site principal. Não use chmod 777.
 
-## Interface
+Depois, verifique:
+- API: https://seudominio.com.br/os/prumo/api/install/status
+- Aplicativo: https://seudominio.com.br/os/
+- Os arquivos .env, app/db.php e storage/ devem retornar HTTP 403 ou 404. Não cadastre dados antes de conferir as proteções.
 
-A identidade visual usa a logo EATECH OS fornecida pelo autor. Veja a configuração e o fluxo na documentação acima. As capturas da edição Node anterior não representam a nova identidade e foram retiradas do README.
+### Instalação manual (cPanel, hPanel e aaPanel)
 
-### Tela de entrada
+Baixe o [ZIP do código-fonte](https://github.com/erikaraujo578-max/ea-tecnico-pro/archive/refs/heads/main.zip), extraia na pasta escolhida, incluindo arquivos ocultos, e copie .env.example para .env. Configure:
 
-Captura histórica da edição V61 em execução, sem dados pessoais.
+~~~ini
+APP_URL=https://seudominio.com.br
+APP_BASE_PATH=/os
+DB_HOST=localhost
+DB_PORT=3306
+DB_DATABASE=nome_do_banco
+DB_USERNAME=usuario_do_banco
+DB_PASSWORD="sua_senha"
+STORAGE_LIMIT_GB=30
+STORAGE_PATH=storage
+~~~
 
-<img src="docs/screenshots/login.png" width="320" alt="Tela de login EATECH OS">
+Para instalar na raiz, deixe APP_BASE_PATH vazio: a interface fica em /os/ e a API em /prumo/api/. Para /sistemas/assistencia, informe esse prefixo completo. Se o site principal reescrever todas as URLs, exclua a pasta do sistema. Nginx exige configuração equivalente de rotas e proteção dos arquivos privados. Senhas com aspas duplas não são aceitas pelo instalador interativo; a configuração manual precisa respeitar o formato INI.
 
-### Correção V61.1
+Acesse install/status para criar as tabelas, confira a proteção e abra o aplicativo. Cadastre a primeira conta da empresa; ela será administradora. Não há conta ou senha padrão.
 
-Todas as tabelas novas usam utf8mb4_unicode_ci para evitar erro MySQL 1267 na autenticação. Instalações V61 existentes devem fazer backup do banco e converter as seis tabelas co_accounts, co_sessions, co_invites, co_state, co_photos e co_rate para utf8mb4 com collation utf8mb4_unicode_ci. A correção foi aplicada ao servidor de referência; a verificação de sessão sem login retorna HTTP 401 em vez de 500.
+## Fluxo de atendimento
 
-### Identidade visual V63
+1. Cadastre clientes, produtos e serviços com unidades e preços.
+2. Crie a OS, atribua o técnico e registre o endereço.
+3. Abra a OS completa pelo resumo. Selecione produtos e serviços, ajuste quantidades, inclua fotos e checklist.
+4. Finalize, selecione a forma de pagamento e confirme o valor.
+5. Consulte recebimentos, documentos e relatórios.
 
-Logo vetorial em os/logo.svg; ícones PNG de 16 a 1024 px, ícone maskable 512 px e banner em docs/branding (SVG e PNG 1600×600).
+O preço a prazo vazio equivale ao preço à vista. Pix, dinheiro e cartão em cobrança única usam preço à vista; boleto único ou parcelado usa preço a prazo. Alterações no catálogo não alteram preços registrados nas OS. Estoque de controle manual, sem conversão de embalagens. Cadastro permanente de catálogo exige administrador online.
 
-## V64 — Menu Offline
+Os cartões mostram endereço e atalhos de contato. Nesta configuração, rotas textuais são restritas a 89 logradouros da sede de Lagamar-MG, extraídos do CNEFE 2022 do IBGE. Endereço desconhecido ou de outra cidade exige coordenadas válidas salvas para mostrar Maps. A lista pode omitir ruas novas e não contém registros individuais de domicílios.
 
-Controles e última sincronização disponíveis no submenu Offline. Após login, a cópia local é ativada automaticamente, salvo desativação explícita por conta e dispositivo. Use somente aparelho pessoal protegido. Dados locais disponíveis por até sete dias; pagamentos e fotos continuam online. A atualização mantém o banco de dados e a fila local existentes.
+## Pagamentos com Asaas
 
-## V65 — Webhook Asaas
-Em Administração, a URL e o token de autenticação possuem botões separados para copiar. O token continua oculto por padrão. Não publique chaves ou tokens em capturas de tela. A configuração existente, o menu Offline e a fila de sincronização são preservados.
+Em Administração, configure a chave de API da sua empresa e selecione Sandbox ou Produção. Comece pelo sandbox.
 
-## V66 — Instalação em subpastas
+- Pix: QR Code e copia e cola.
+- Boleto: cobrança única ou até 24 parcelas mensais, mínimo local de R$ 10 por boleto.
+- Cartão: link seguro de cobrança única.
+- Carnê: PDF oficial conforme permissões da conta.
+- Notificações: WhatsApp, SMS, e-mail e ligação em atraso conforme disponibilidade do gateway.
 
-Extraia o conteúdo do ZIP em public_html/os. Copie .env.example para .env e configure APP_URL com a origem HTTPS, sem caminho, APP_BASE_PATH=/os e os dados do MySQL. Acesse /os/prumo/api/install/status e depois /os/. Para instalar na raiz, deixe APP_BASE_PATH vazio e use /prumo/api/install/status e /os/. Para public_html/sistemas/assistencia, configure APP_BASE_PATH=/sistemas/assistencia.
+Copie a URL e o token do webhook no painel e configure os eventos de pagamento no Asaas. O servidor verifica o token e consulta o pagamento no gateway antes de atualizar o financeiro. Comprovantes não confirmam recebimento. Tarifas, entrega de notificações e permissões dependem do Asaas. Nunca compartilhe chaves ou tokens. Valide no sandbox antes de cobrar clientes reais.
 
-Apache/LiteSpeed com mod_rewrite e .htaccess é necessário. Se o site principal tiver regras de captura de todas as URLs, exclua a pasta do sistema. Nginx exige configuração equivalente. Use bancos separados para instalações independentes. Verifique bloqueio de .env, app/ e storage/.
+## PWA e modo offline
 
-PWA, cache, IndexedDB, sessões, convites, fotos, carnês e webhook respeitam a pasta. Antes de atualizar da V65, sincronize todas as alterações locais; o armazenamento V66 é isolado por caminho e pode exigir novo login e reinstalação do PWA. Atualize a URL no Asaas se mudar o endereço. Nenhum dado real é incluído.
+Abra no navegador compatível e utilize a opção de instalação. Após login, o offline é ativado automaticamente, salvo desativação explícita. O menu Offline mostra última sincronização e pendências. A cópia local é utilizável por até sete dias após sincronização; use aparelho pessoal protegido. Pagamentos, fotos e cadastro permanente de catálogo exigem conexão. A atualização do ícone e da barra Android depende do sistema operacional.
 
-Testado em Apache e PHP-FPM reais: instalação na raiz, /os/ e /sistemas/assistencia/, 19 recursos PWA por instalação, API anônima e bloqueio de arquivos privados. Testes de escopo de cache e webhook passaram. Asaas real e modo avião físico ainda requerem validação.
+## Armazenamento e backup
 
-## V67 — Catálogo de produtos e serviços
+Limite lógico padrão de fotos: 30 GB, ajustável em Administração. Reduza conforme espaço contratado. Fotos JPEG de até 2 MB, até 30 por OS, são mantidas em arquivos vinculados ao MySQL. O limite não reserva disco real. A limpeza automática de fotos antigas, se ativada, é definitiva. Prefira STORAGE_PATH fora de public_html, acessível ao PHP. Faça backup do banco e das fotos juntos em local privado.
 
-Produtos e serviços têm preço à vista e a prazo. Busque pelo nome, código ou descrição dentro da OS, selecione e informe a quantidade. Os dois preços ficam registrados no item. Pix, dinheiro e cartão em cobrança única usam o preço à vista; boleto único ou parcelado usa o preço a prazo. Sem cobrança mantém o preço atual. Recebimentos anteriores preservam a tabela. O servidor recalcula os centavos e verifica o total antes da cobrança. Preço a prazo vazio equivale ao preço à vista. Alterações de catálogo não atualizam OS antigas. Estoque de controle manual. Testes de cálculo em PHP/JS, busca sem acentos e prévia da finalização aprovados; teste real do gateway pendente.
+## Atualizações
 
-## V68 — Catálogo dentro da OS
+Sincronize as OS pendentes e faça backup dos arquivos, banco e fotos. Atualize o clone privado com git pull --ff-only e revise as mudanças. Publique somente código (index.php, app/, os/ e .htaccess), mantendo .env e armazenamento. Não execute o instalador de instalação nova sobre uma instalação existente. Preserve caminho, cookies e armazenamento local. Mudança de endereço pode exigir novo login, reinstalação do PWA e atualização do webhook. Consulte o histórico pelo Git.
 
-Lista pesquisável sempre disponível, mesmo vazia. Administradores online podem cadastrar produto ou serviço dentro do pedido, salvar e selecionar sem fechar a OS. Técnicos e usuários offline podem selecionar itens existentes ou adicionar avulsos. Preços à vista e a prazo preservados.
+## Arquitetura e segurança
 
-## V69 — Unidades de medida e seleção múltipla
+| Caminho | Finalidade |
+| --- | --- |
+| index.php | Entrada e roteamento da API PHP |
+| app/ | Banco, regras de OS, preços, pagamentos e fotos |
+| os/ | Interface, manifesto, service worker e recursos PWA |
+| storage/ | Anexos protegidos |
+| .env.example | Modelo sem credenciais |
+| install.sh | Instalador interativo |
+| docs/branding/ | Identidade visual SVG e PNG |
 
-22 unidades de medida em produtos e serviços. Preços por unidade cadastrada. Tela separada com pesquisa, caixas de seleção e cadastro. Quantidade editável diretamente na OS, inclusive fracionada até três casas decimais. Registros antigos sem unidade usam Unidade. Preços históricos e dados offline preservados; estoque manual, sem conversão automática de embalagens.
+Seis tabelas InnoDB, com documento JSON por empresa, adequadas a instalações pequenas. A aplicação inclui sessões autenticadas, isolamento por empresa, permissões, validação de dados, revisão e idempotência. Use HTTPS, mantenha PHP/MySQL atualizados e proteja .env, storage e backups. O repositório contém somente código e recursos de interface, sem contas, clientes, fotos de atendimentos ou chaves reais.
 
-## V70 — Resumo e atendimento
+Foram realizados testes PHP/JS, rotas Apache/PHP-FPM em raiz e subpastas, arquivos PWA, proteção de arquivos privados e simulações de fluxos e preços. A integração Asaas real, o modo avião no aparelho e uma auditoria completa de segurança ainda precisam de validação antes de produção.
 
-Botão verde abre a OS completa sem iniciar cobrança. Cartões por status mostram endereço e atalhos Maps/WhatsApp; pesquisa inclui endereço. GPS validado e vinculado ao endereço do atendimento. Campos não escalares rejeitados no PHP; proteção contra confirmações duplicadas e respostas antigas do checkout. Dados, offline e preços preservados.
+## Licença e autoria
 
-## V71 — Fluxo completo da OS
-
-Botão verde abre editor completo. Cartões exibem endereço, Maps e WhatsApp. Busca por endereço também com filtro técnico. Versão e verificação de atualização no menu. Proteção de confirmação de cobrança contra troca de conta/pedido. Dados offline preservados.
-
-## V72 — Rotas restritas a Lagamar-MG
-
-89 logradouros da sede urbana do CNEFE 2022/IBGE. Maps oculto para endereço desconhecido ou de outra cidade, salvo coordenadas válidas cadastradas. Validação offline; sem dados pessoais. Ruas novas exigem GPS salvo enquanto não constarem na lista.
-
-## V73 — Barra de navegação PWA
-
-Manifesto com cor neutra e meta theme-color acompanha tema claro/escuro. Os controles de navegação do Android continuam sob controle do sistema.
-
-## V74 — Início mais limpo
-
-Remove o botão fixo de novo pedido do Início, mantém atalho e botão da página Pedidos; ajusta margem inferior.
+Desenvolvido por **Erik Araujo**. Consulte a [licença MIT](LICENSE).
