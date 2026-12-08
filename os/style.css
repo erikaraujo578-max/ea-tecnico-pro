@@ -127,3 +127,6 @@ html body dialog.eaConfirmDialog[open]{display:block!important;min-height:0!impo
 .brand img{width:64px!important;height:64px!important;padding:0!important;background:#031324!important;border-radius:12px!important}.brand b{color:#03c9ef!important}
 
 aside #centerOfflineBar{margin:10px 0 16px;padding:12px;flex-shrink:0}aside .centerOfflineActions{display:grid;grid-template-columns:1fr;gap:6px}aside .centerOfflineActions button{width:100%;min-height:36px;font-size:12px;padding:8px;text-align:center}aside .centerOfflineStatus b{font-size:14px}
+
+/* V63: vetor nítido, sem compressão ou distorção. */
+.brand img{width:64px!important;height:64px!important;object-fit:contain!important;image-rendering:auto;background:transparent!important;padding:0!important;flex-shrink:0}.brand b{color:#16dff3!important}

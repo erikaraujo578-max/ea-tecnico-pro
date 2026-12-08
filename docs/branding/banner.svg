@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="600" viewBox="0 0 1600 600">
+<defs><linearGradient id="hero" x2="1" y2="1"><stop stop-color="#102e50"/><stop offset=".5" stop-color="#06172b"/><stop offset="1" stop-color="#071d3b"/></linearGradient><linearGradient id="line"><stop stop-color="#0ee4f2"/><stop offset="1" stop-color="#2674f6"/></linearGradient><pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 0H0V36" fill="none" stroke="#51a9ed" stroke-opacity=".08"/></pattern></defs>
+<rect width="1600" height="600" rx="30" fill="url(#hero)"/><rect width="1600" height="600" rx="30" fill="url(#grid)"/>
+<path d="M0 530 Q450 680 980 530 T1600 460" fill="none" stroke="#185bcc" stroke-width="32" opacity=".35"/><path d="M0 546 Q450 683 980 545 T1600 475" fill="none" stroke="url(#line)" stroke-width="5"/>
+<rect x="31" y="31" width="1538" height="538" rx="18" fill="none" stroke="#2d6c9d" stroke-opacity=".45"/>
+<g transform="translate(86 85) scale(.55)"><defs>
+ <linearGradient id="bg" x2=".85" y2="1"><stop stop-color="#103b63"/><stop offset=".52" stop-color="#071b31"/><stop offset="1" stop-color="#030d1d"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#16f2f8"/><stop offset=".48" stop-color="#1463d9"/><stop offset="1" stop-color="#09cbed"/></linearGradient>
+ <linearGradient id="ea" x1=".1" y1="0" x2=".35" y2="1"><stop stop-color="#51f7ff"/><stop offset=".5" stop-color="#00c5f3"/><stop offset="1" stop-color="#1765e9"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="#030d1d"/>
+<rect x="10" y="10" width="492" height="492" rx="102" fill="url(#bg)" stroke="url(#edge)" stroke-width="3"/>
+<path d="M39 329 C3 385 156 395 332 331 C192 378 59 366 51 349 Q46 340 58 321Z" fill="#13e9f7"/>
+<path d="M306 153 C439 108 498 171 392 247 C463 185 419 147 306 153Z" fill="#1a8af1"/>
+<g fill="url(#ea)">
+<path d="M94 163 Q102 145 126 145 H250 L229 181 H144 Q133 181 128 192 L118 212 H215 L194 246 H102 L86 280 H186 L165 316 H72 Q47 316 57 290Z"/>
+<path d="M177 316 L286 151 Q299 132 313 151 L424 316 H374 L298 204 L225 316Z"/>
+</g>
+<g fill="#17dff5"><rect x="279" y="263" width="17" height="17" rx="4"/><rect x="301" y="263" width="17" height="17" rx="4"/><rect x="279" y="285" width="17" height="17" rx="4"/><rect x="301" y="285" width="17" height="17" rx="4"/></g>
+</g>
+<path d="M415 100V355" stroke="#45c8ef" stroke-opacity=".45" stroke-width="2"/>
+<g font-family="DejaVu Sans, sans-serif"><text x="465" y="165" fill="#62e4f6" font-size="19" letter-spacing="5" font-weight="bold">GESTÃO DE ASSISTÊNCIA TÉCNICA</text>
+<text x="455" y="267" fill="#f4f8ff" font-weight="bold" font-size="95" letter-spacing="-3">EATECH <tspan fill="#16dff3">OS</tspan></text>
+<text x="465" y="323" fill="#c7d8ec" font-size="27">Seu trabalho. Mais organizado.</text>
+<rect x="465" y="348" width="430" height="4" rx="2" fill="url(#line)"/>
+<g font-size="19" font-weight="bold" fill="#d6ebfa"><g transform="translate(90 408)"><rect width="325" height="88" rx="14" fill="#0d2640" stroke="#22557b"/><circle cx="36" cy="44" r="15" fill="#0dd3ec"/><path d="m29 44 5 5 9-10" stroke="#07213a" stroke-width="3.5" fill="none" stroke-linecap="round"/><text x="64" y="51">Ordens de serviço</text></g><g transform="translate(445 408)"><rect width="325" height="88" rx="14" fill="#0d2640" stroke="#22557b"/><circle cx="36" cy="44" r="15" fill="#0dd3ec"/><path d="m29 44 5 5 9-10" stroke="#07213a" stroke-width="3.5" fill="none" stroke-linecap="round"/><text x="64" y="51">Agenda e equipe</text></g><g transform="translate(800 408)"><rect width="325" height="88" rx="14" fill="#0d2640" stroke="#22557b"/><circle cx="36" cy="44" r="15" fill="#0dd3ec"/><path d="m29 44 5 5 9-10" stroke="#07213a" stroke-width="3.5" fill="none" stroke-linecap="round"/><text x="64" y="51">Integração Asaas</text></g><g transform="translate(1155 408)"><rect width="325" height="88" rx="14" fill="#0d2640" stroke="#22557b"/><circle cx="36" cy="44" r="15" fill="#0dd3ec"/><path d="m29 44 5 5 9-10" stroke="#07213a" stroke-width="3.5" fill="none" stroke-linecap="round"/><text x="64" y="51">PWA offline</text></g></g><text x="90" y="541" font-size="17" fill="#7babc9">PHP · MySQL · Open source</text><text x="1510" y="541" text-anchor="end" font-size="17" fill="#7babc9">Desenvolvido por Erik Araujo</text></g></svg>

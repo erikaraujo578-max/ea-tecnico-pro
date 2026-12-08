@@ -1,6 +1,6 @@
 # EATECH OS V61 PHP/MySQL — versão candidata
 
-<p align="center"><img src="os/icon-512.png" width="150" alt="EATECH OS"></p>
+<p align="center"><img src="docs/branding/banner.png" width="100%" alt="EATECH OS — Gestão de assistência técnica"></p>
 
 Aplicativo criado por Erik Araujo. Identidade EATECH. Porta experimental do backend V59 para PHP/MySQL, sem Node.js, npm, processos persistentes ou Composer. Não é atualização automática de um banco Node.js existente.
 
@@ -46,10 +46,14 @@ A identidade visual usa a logo EATECH OS fornecida pelo autor. Veja a configura�
 
 ### Tela de entrada
 
-Captura real da edição V61 em execução, sem dados pessoais.
+Captura histórica da edição V61 em execução, sem dados pessoais.
 
 <img src="docs/screenshots/login.png" width="320" alt="Tela de login EATECH OS">
 
 ### Correção V61.1
 
 Todas as tabelas novas usam utf8mb4_unicode_ci para evitar erro MySQL 1267 na autenticação. Instalações V61 existentes devem fazer backup do banco e converter as seis tabelas co_accounts, co_sessions, co_invites, co_state, co_photos e co_rate para utf8mb4 com collation utf8mb4_unicode_ci. A correção foi aplicada ao servidor de referência; a verificação de sessão sem login retorna HTTP 401 em vez de 500.
+
+### Identidade visual V63
+
+Logo vetorial em os/logo.svg; ícones PNG de 16 a 1024 px, ícone maskable 512 px e banner em docs/branding (SVG e PNG 1600×600).
