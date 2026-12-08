@@ -132,3 +132,5 @@ aside #centerOfflineBar{margin:10px 0 16px;padding:12px;flex-shrink:0}aside .cen
 .brand img{width:64px!important;height:64px!important;object-fit:contain!important;image-rendering:auto;background:transparent!important;padding:0!important;flex-shrink:0}.brand b{color:#16dff3!important}
 
 #centerOfflineBar{margin:12px 0}.centerOfflineActions button{min-height:44px}
+
+.hookCopy{display:block;width:100%;min-height:44px;margin:8px 0 16px}.ordersection #hookCopyStatus{font-size:13px;color:var(--muted);min-height:1em}

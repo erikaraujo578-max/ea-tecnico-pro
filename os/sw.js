@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='eatech-os-static-v64';
-const STATIC=['/os/index.html','/os/offline.html','/os/app.js?v=64','/os/upgrade.js?v=64','/os/clientes.js?v=64','/os/billing.js?v=64','/os/reports.js?v=64','/os/storage.js?v=64','/os/offline.js?v=64','/os/pwa.js?v=64','/os/style.css?v=64','/os/logo.svg?v=64','/os/manifest.webmanifest?v=64','/os/icon-180.png?v=64','/os/icon-192.png?v=64','/os/icon-512.png?v=64','/os/icon-maskable-512.png?v=64','/os/icon-192.png'];
+const CACHE='eatech-os-static-v65';
+const STATIC=['/os/index.html','/os/offline.html','/os/app.js?v=65','/os/upgrade.js?v=65','/os/clientes.js?v=65','/os/billing.js?v=65','/os/reports.js?v=65','/os/storage.js?v=65','/os/offline.js?v=65','/os/pwa.js?v=65','/os/style.css?v=65','/os/logo.svg?v=65','/os/manifest.webmanifest?v=65','/os/icon-180.png?v=65','/os/icon-192.png?v=65','/os/icon-512.png?v=65','/os/icon-maskable-512.png?v=65','/os/icon-192.png'];
 const allowed=new Set(STATIC);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC.map(u=>new Request(u,{cache:'reload',credentials:'omit'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const n of await caches.keys())if((n.startsWith('eatech-os-static-')||n.startsWith('ea-tecnico-os-static-'))&&n!==CACHE)await caches.delete(n);await self.clients.claim()})()));

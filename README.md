@@ -61,3 +61,6 @@ Logo vetorial em os/logo.svg; ícones PNG de 16 a 1024 px, ícone maskable 512 p
 ## V64 — Menu Offline
 
 Controles e última sincronização disponíveis no submenu Offline. Após login, a cópia local é ativada automaticamente, salvo desativação explícita por conta e dispositivo. Use somente aparelho pessoal protegido. Dados locais disponíveis por até sete dias; pagamentos e fotos continuam online. A atualização mantém o banco de dados e a fila local existentes.
+
+## V65 — Webhook Asaas
+Em Administração, a URL e o token de autenticação possuem botões separados para copiar. O token continua oculto por padrão. Não publique chaves ou tokens em capturas de tela. A configuração existente, o menu Offline e a fila de sincronização são preservados.
