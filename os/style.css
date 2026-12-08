@@ -125,3 +125,5 @@ html body dialog.eaConfirmDialog[open]{display:block!important;min-height:0!impo
 .storageMeter{display:grid;gap:8px;padding:8px 0}.storageMeter progress{width:100%;height:14px;accent-color:#18a05a}.storageMeter small{color:var(--muted)}.storageWarning{padding:10px;margin:8px 12px;border:1px solid #d59a42;border-radius:10px;color:#d59a42}.storageWarning[hidden]{display:none!important}.storageToggle{display:flex!important;align-items:center;gap:10px}.storageToggle input{width:auto!important}
 
 .brand img{width:64px!important;height:64px!important;padding:0!important;background:#031324!important;border-radius:12px!important}.brand b{color:#03c9ef!important}
+
+aside #centerOfflineBar{margin:10px 0 16px;padding:12px;flex-shrink:0}aside .centerOfflineActions{display:grid;grid-template-columns:1fr;gap:6px}aside .centerOfflineActions button{width:100%;min-height:36px;font-size:12px;padding:8px;text-align:center}aside .centerOfflineStatus b{font-size:14px}
