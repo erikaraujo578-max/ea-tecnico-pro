@@ -6,7 +6,7 @@ const orderNumber=r=>String(r.id)+'-'+String(r.criado||r.data||today()).slice(0,
 const section=(name,inside,open=true)=>'<details class="ordersection" '+(open?'open':'')+'><summary>'+esc(name)+'<span class="collapseMark">⌃</span></summary><div class="sectionbody">'+inside+'</div></details>';
 let orderTab='status',items=[],checks=[],orderDraft=false,orderPriceMode='vista';
 const oldRender=render,oldEdit=edit,oldSwitch=switchPage,oldAction=action;
-function setTheme(light){document.body.classList.toggle('dark',!light);localStorage.setItem(OS_NAMESPACE+'theme',light?'light':'dark')}
+function setTheme(light){document.body.classList.toggle('dark',!light);document.querySelector('meta[name="theme-color"]').setAttribute('content',light?'#f4f6fa':'#202226');localStorage.setItem(OS_NAMESPACE+'theme',light?'light':'dark')}
 setTheme(localStorage.getItem(OS_NAMESPACE+'theme')==='light');
 $('themeToggle').onclick=()=>setTheme(document.body.classList.contains('dark'));
 function menuOpen(value){document.querySelector('aside').classList.toggle('open',value);$('shade').hidden=!value}

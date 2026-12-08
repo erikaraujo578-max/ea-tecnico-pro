@@ -98,3 +98,7 @@ Botão verde abre editor completo. Cartões exibem endereço, Maps e WhatsApp. B
 ## V72 — Rotas restritas a Lagamar-MG
 
 89 logradouros da sede urbana do CNEFE 2022/IBGE. Maps oculto para endereço desconhecido ou de outra cidade, salvo coordenadas válidas cadastradas. Validação offline; sem dados pessoais. Ruas novas exigem GPS salvo enquanto não constarem na lista.
+
+## V73 — Barra de navegação PWA
+
+Manifesto com cor neutra e meta theme-color acompanha tema claro/escuro. Os controles de navegação do Android continuam sob controle do sistema.
