@@ -78,3 +78,7 @@ Testado em Apache e PHP-FPM reais: instalação na raiz, /os/ e /sistemas/assist
 ## V67 — Catálogo de produtos e serviços
 
 Produtos e serviços têm preço à vista e a prazo. Busque pelo nome, código ou descrição dentro da OS, selecione e informe a quantidade. Os dois preços ficam registrados no item. Pix, dinheiro e cartão em cobrança única usam o preço à vista; boleto único ou parcelado usa o preço a prazo. Sem cobrança mantém o preço atual. Recebimentos anteriores preservam a tabela. O servidor recalcula os centavos e verifica o total antes da cobrança. Preço a prazo vazio equivale ao preço à vista. Alterações de catálogo não atualizam OS antigas. Estoque de controle manual. Testes de cálculo em PHP/JS, busca sem acentos e prévia da finalização aprovados; teste real do gateway pendente.
+
+## V68 — Catálogo dentro da OS
+
+Lista pesquisável sempre disponível, mesmo vazia. Administradores online podem cadastrar produto ou serviço dentro do pedido, salvar e selecionar sem fechar a OS. Técnicos e usuários offline podem selecionar itens existentes ou adicionar avulsos. Preços à vista e a prazo preservados.

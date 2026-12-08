@@ -136,3 +136,5 @@ aside #centerOfflineBar{margin:10px 0 16px;padding:12px;flex-shrink:0}aside .cen
 .hookCopy{display:block;width:100%;min-height:44px;margin:8px 0 16px}.ordersection #hookCopyStatus{font-size:13px;color:var(--muted);min-height:1em}
 
 .catalogResults{display:grid;gap:6px;max-height:260px;overflow:auto;margin:8px 0}.catalogResults button{text-align:left;display:grid;gap:4px;padding:12px}.catalogResults small{color:var(--muted);font-size:12px}.itemrow small{display:block;white-space:normal}
+
+.catalogHeader{display:flex;align-items:center;justify-content:space-between;gap:10px}.catalogHeader h3{margin:0}.catalogHeader button{font-size:20px;min-width:40px}.catalogWide{width:100%;min-height:44px;margin:8px 0}.catalogEmpty{padding:20px 8px;text-align:center;color:var(--muted)}.catalogResults{max-height:340px}.catalogResults button{min-height:64px}

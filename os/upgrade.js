@@ -47,12 +47,64 @@ function itemLine(i,index){return '<div class="itemrow"><div><b>'+esc(i.nome)+'<
 function refreshItems(){for(const type of ['Serviços','Peças','Frete','Outras taxas']){const el=$('items'+type);if(el)el.innerHTML=items.map((i,n)=>i.tipo===type?itemLine(i,n):'').join('')}const total=priceTotal(orderPriceMode);$('orderTotal').textContent=br(total/100);$('editor').elements.valor.readOnly=items.length>0;if(items.length)$('editor').elements.valor.value=(total/100).toFixed(2);if($('priceComparison'))$('priceComparison').textContent='À vista: '+br(priceTotal('vista')/100)+' · A prazo: '+br(priceTotal('prazo')/100)}
 function refreshChecks(){$('checkList').innerHTML=checks.map((i,n)=>'<div class="checkrow"><label><input type="checkbox" data-check="'+n+'" '+(i.feito?'checked':'')+'>'+esc(i.texto)+'</label><button type="button" data-order="removecheck" data-index="'+n+'">×</button></div>').join('')}
 function catalogNormalize(v){return String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}
+function catalogType(type){return type==='Serviços'?'servicos':type==='Peças'?'estoque':null}
+function catalogLabel(type){return type==='Serviços'?'serviço':'produto'}
 function addItemEditor(type){
- const source=type==='Serviços'?ws.servicos||[]:type==='Peças'?ws.estoque||[]:[];
- $('itemEntry').hidden=false;$('itemEntry').dataset.type=type;$('itemEntry').dataset.catalogId='';
- $('itemEntry').innerHTML='<h3>Adicionar '+esc(type==='Peças'?'produto':type.toLowerCase())+'</h3>'+(source.length?'<label>Buscar no catálogo<input id="catalogSearch" placeholder="Nome, código ou descrição" autocomplete="off"></label><div id="catalogResults" class="catalogResults"></div>':'')+'<label>Descrição<input id="itemName" maxlength="160"></label><div class="formgrid"><label>Quantidade<input id="itemQty" type="number" min=".01" step=".01" value="1"></label><label>Preço à vista<input id="itemPrice" type="number" min="0" step=".01" value="0"></label><label>Preço a prazo<input id="itemPriceTerm" type="number" min="0" step=".01" placeholder="Igual ao preço à vista"></label></div><div class="toolbar"><button type="button" data-order="cancelitem">Cancelar</button><button type="button" class="primary" data-order="saveitem">Adicionar</button></div><p id="itemError"></p>';
- if(source.length){const draw=()=>{const q=catalogNormalize($('catalogSearch').value),matches=source.map((r,i)=>({r,i})).filter(({r})=>catalogNormalize([r.nome,r.codigo,r.descricao].join(' ')).includes(q));$('catalogResults').innerHTML=matches.slice(0,30).map(({r,i})=>'<button type="button" data-catalog="'+i+'"><b>'+esc(r.nome)+'</b><small>'+esc(r.codigo||'')+' À vista '+br(r.preco)+' · A prazo '+br(r.precoPrazo??r.preco)+'</small></button>').join('')+(matches.length>30?'<small>Refine a busca para ver mais resultados.</small>':'')+(!matches.length?'<p>Nenhum resultado. Você pode digitar manualmente.</p>':'')};$('catalogSearch').oninput=draw;$('catalogResults').onclick=e=>{const b=e.target.closest('[data-catalog]');if(!b)return;const r=source[+b.dataset.catalog];$('itemName').value=r.nome;$('itemPrice').value=r.preco||0;$('itemPriceTerm').value=r.precoPrazo??r.preco??0;$('itemEntry').dataset.catalogId=r.id||'';$('catalogSearch').value=r.nome;$('catalogResults').innerHTML=''};draw()}
- $('itemEntry').scrollIntoView({block:'nearest'});
+ const entry=$('itemEntry');entry.hidden=false;entry.dataset.type=type;entry.dataset.catalogId='';
+ if(catalogType(type))showCatalogList(type);else showItemDetails(type);
+ entry.scrollIntoView({block:'nearest'});
+}
+function showCatalogList(type,query=''){
+ const entry=$('itemEntry'),key=catalogType(type),label=catalogLabel(type);
+ entry.dataset.type=type;entry.dataset.catalogId='';
+ entry.innerHTML='<div class="catalogHeader"><h3>'+esc(type==='Peças'?'Produtos cadastrados':'Serviços cadastrados')+'</h3><button type="button" data-order="cancelitem" aria-label="Fechar catálogo">×</button></div><label>Pesquisar '+label+'<input id="catalogSearch" placeholder="Nome, código ou descrição" autocomplete="off"></label><button type="button" id="catalogNew" class="primary catalogWide">+ Cadastrar '+label+'</button><p id="catalogNotice" class="hint" role="status"></p><div id="catalogResults" class="catalogResults"></div><button type="button" id="catalogManual" class="catalogWide">Adicionar item avulso</button>';
+ $('catalogSearch').value=query;
+ const canCreate=isAdmin()&&!centerOfflineActive();
+ $('catalogNew').disabled=!canCreate;
+ if(!canCreate)$('catalogNotice').textContent=!isAdmin()?'Somente administradores podem cadastrar no catálogo.':'Conecte-se para cadastrar novos itens. O catálogo salvo continua disponível.';
+ const draw=()=>{const source=ws[key]||[],q=catalogNormalize($('catalogSearch').value),matches=source.filter(r=>catalogNormalize([r.nome,r.codigo,r.descricao].join(' ')).includes(q));
+ $('catalogResults').innerHTML=matches.slice(0,50).map(r=>'<button type="button" data-catalog-id="'+esc(r.id)+'"><b>'+esc(r.nome)+'</b><small>'+esc(r.codigo||r.descricao||'')+'</small><small>À vista '+br(r.preco)+' · A prazo '+br(r.precoPrazo??r.preco)+'</small>'+(key==='estoque'?'<small>Estoque: '+esc(r.quantidade??0)+'</small>':'')+'</button>').join('')+(matches.length>50?'<p>Refine a busca para ver mais resultados.</p>':'')+(!matches.length?'<p class="catalogEmpty">'+(source.length?'Nenhum resultado encontrado.':'Nenhum '+label+' cadastrado ainda.')+'</p>':'');
+ };
+ $('catalogSearch').oninput=draw;
+ $('catalogSearch').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
+ $('catalogResults').onclick=e=>{const b=e.target.closest('[data-catalog-id]');if(!b)return;const r=(ws[key]||[]).find(r=>r.id===b.dataset.catalogId);if(r)showItemDetails(type,r)};
+ $('catalogNew').onclick=()=>showCatalogCreate(type);
+ $('catalogManual').onclick=()=>showItemDetails(type);
+ draw();
+}
+function showItemDetails(type,r=null){
+ const entry=$('itemEntry');entry.dataset.type=type;entry.dataset.catalogId=r?.id||'';
+ entry.innerHTML='<h3>Adicionar '+esc(catalogType(type)?catalogLabel(type):type.toLowerCase())+'</h3>'+(catalogType(type)?'<button type="button" id="catalogBack" class="catalogWide">‹ Voltar ao catálogo</button>':'')+'<label>Descrição<input id="itemName" maxlength="160"></label><div class="formgrid"><label>Quantidade<input id="itemQty" type="number" min=".01" step=".01" value="1"></label><label>Preço à vista<input id="itemPrice" type="number" min="0" step=".01" value="0"></label><label>Preço a prazo<input id="itemPriceTerm" type="number" min="0" step=".01" placeholder="Igual ao preço à vista"></label></div><div class="toolbar"><button type="button" data-order="cancelitem">Cancelar</button><button type="button" class="primary" data-order="saveitem">Adicionar à OS</button></div><p id="itemError" role="status"></p>';
+ if(r){$('itemName').value=r.nome;$('itemPrice').value=r.preco??0;$('itemPriceTerm').value=r.precoPrazo??r.preco??0}
+ if($('catalogBack'))$('catalogBack').onclick=()=>showCatalogList(type);
+}
+function showCatalogCreate(type){
+ if(!isAdmin()||centerOfflineActive())return;
+ const entry=$('itemEntry'),key=catalogType(type),label=catalogLabel(type);
+ entry.innerHTML='<h3>Cadastrar '+label+'</h3><label>Nome<input id="catName" maxlength="160" autocomplete="off"></label>'+(key==='estoque'?'<label>Código<input id="catCode" maxlength="160"></label><div class="formgrid"><label>Quantidade em estoque<input id="catStock" type="number" min="0" step=".01" value="0"></label><label>Custo unitário<input id="catCost" type="number" min="0" step=".01" value="0"></label></div>':'')+'<label>Descrição<textarea id="catDesc" maxlength="600"></textarea></label><div class="formgrid"><label>Preço à vista (R$)<input id="catCash" type="number" min="0" step=".01" placeholder="0,00"></label><label>Preço a prazo (R$)<input id="catTerm" type="number" min="0" step=".01" placeholder="Igual ao preço à vista"></label></div><div class="toolbar"><button type="button" id="catBack">Voltar</button><button type="button" class="primary" id="catSave">Salvar e selecionar</button></div><p id="catError" role="status"></p>';
+ const save=$('catSave'),back=$('catBack'),error=$('catError');
+ back.onclick=()=>showCatalogList(type);
+ save.onclick=async()=>{
+  if(save.disabled)return;
+  const name=$('catName').value.trim(),cash=$('catCash').value,term=$('catTerm').value;
+  const valid=v=>v!==''&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=999999.99;
+  if(!name||!valid(cash)||(term!==''&&!valid(term))){error.textContent='Informe o nome e preços válidos.';return}
+  const item={nome:name,descricao:$('catDesc').value.trim(),preco:Number(cash).toFixed(2),precoPrazo:Number(term===''?cash:term).toFixed(2)};
+  if(key==='estoque'){const stock=$('catStock').value,cost=$('catCost').value;if(!valid(stock)||!valid(cost)){error.textContent='Confira quantidade e custo.';return}Object.assign(item,{codigo:$('catCode').value.trim(),quantidade:stock,custo:cost})}
+  save.disabled=back.disabled=true;error.textContent='Salvando no catálogo…';
+  const previous=new Set((ws[key]||[]).map(r=>r.id)),draft=editing;
+  try{
+   const result=await api('workspace',{rev:ws.rev,tipo:key,item});
+   if(!result||!Array.isArray(result[key]))throw Error('Resposta inválida do catálogo.');
+   ws=result;
+   const added=result[key].find(r=>!previous.has(r.id));
+   // Update the local snapshot without clearing the order draft or pending queue.
+   try{await centerSerial(async()=>{const current=await centerRead();if(current?.profile?.id===accountInfo.id){centerState=await centerWrite({...current,ws:{...result,empresa:{...result.empresa,pix:''}}},current.version)}})}catch{}
+   if(editing!==draft||$('catSave')!==save||!$('dialog').open||entry.hidden)return;
+   if(added)showItemDetails(type,added);else showCatalogList(type,name);
+  }catch(e){if($('catError')===error)error.textContent=e.status===409?'Catálogo alterado por outro usuário. Volte e sincronize antes de tentar novamente.':e.message}
+  finally{save.disabled=back.disabled=false}
+ };
 }
 function orderPayload(){if(!orderDraft)return {};return {itens:items,checklist:checks,precoModo:orderPriceMode}}
 edit=function(k,r={}){
