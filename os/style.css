@@ -234,3 +234,5 @@ body.dark .compactOrder .orderQuickLinks .orderWhatsApp{color:#54d58b}
 .boletoPanel [data-receive-part],.boletoPanel [data-cancel-part]{min-height:44px}
 
 .fiscalOrder{text-align:left;margin:6px 0}.fiscalOrder small{color:var(--muted)}#fiscalContent details{margin:12px 0}#fiscalContent code{overflow-wrap:anywhere}
+
+@media print{.fiscalCommercialPrint{color:#000;background:#fff}.fiscalCommercialPrint h1{font-size:18px}.fiscalCommercialPrint>.signedPaper,.fiscalCommercialPrint>.signedProof{border:0}}
