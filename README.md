@@ -157,12 +157,4 @@ Na finalização a prazo em produção, informe a entrada já recebida por Pix o
 
 Administradores podem registrar recebimento integral presencial de cada boleto. A baixa oficial receiveInCash do Asaas é conciliada antes de registrar como pago. Boletos com valores alterados, juros ou descontos divergentes precisam ser conferidos diretamente no Asaas. Cancelar não significa receber. O histórico permanece salvo. Sandbox não altera o financeiro real. Notificações automáticas usam e-mail, SMS, WhatsApp e ligação em atraso conforme os contatos e as regras do Asaas. Para cobranças antigas, use Conferir / ativar avisos automáticos. Entrega e tarifas dependem do gateway.
 
-## Módulo Fiscal (preparação)
-
-Ative em Fiscal. A finalização da OS prepara uma solicitação, separa mercadorias e serviços, verifica valores e exige canhoto assinado nas vendas a prazo com entrada e boletos. Configure o emitente e os perfis fiscais dos produtos. O gerador NFePHP cria rascunho XML NFC-e modelo 65, ambiente 2, não assinado, não autorizado e sem valor fiscal, para revisão técnica. Não transmite à SEFAZ nesta edição.
-
-Escopo do rascunho: MG, CRT 1, revenda interna, CFOP 5102, CSOSN 102 e PIS/COFINS 49 sem destaque, exclusivamente produtos cadastrados com classificação revisada pelo contador. NF-e, NFS-e, operações mistas, emissão autorizada, cancelamento, inutilização e PDF fiscal combinado ainda não implementados. O canhoto comercial pode ser impresso separadamente.
-
-Dependências opcionais: PHP DOM, SOAP, OpenSSL, SimpleXML e Composer; nfephp-org/sped-nfe 5.2.11 e nfephp-org/sped-da 1.1.2 instalados fora da raiz pública, com autoload em /opt/ea-fiscal-lib/vendor/autoload.php. Sem elas, fila e canhoto funcionam; geração XML exige a biblioteca. Não compartilhe certificados ou senhas por chat.
-
-O painel fiscal mostra os requisitos pendentes de cada OS e reavalia as condições comerciais e parcelas, inclusive cancelamentos. Permite imprimir o comprovante comercial com o canhoto assinado, identificado como sem valor fiscal. Configuração do A1 e autorização fiscal ainda indisponíveis.
+O canhoto comercial apresenta a entrada e os vencimentos dos boletos vinculados, quando disponíveis. Recibos e canhotos são documentos comerciais, sem valor de nota fiscal.

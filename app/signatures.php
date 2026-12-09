@@ -10,7 +10,14 @@ function signatureDocument(array $s,array $r,string $kind):array{
  $payments=[];foreach($s['payments']??[] as $p)if($p['orderId']===$r['id'])$payments[]=array_intersect_key($p,array_flip(['id','environment','method','count','amount','dueDate','status','installment','received']));
  $terms=$kind==='orcamento'?'Aprovo o orçamento apresentado, com os itens, quantidades, valores e condições descritos neste documento.':'Confirmo o recebimento dos produtos e/ou a execução dos serviços descritos neste documento. Esta assinatura não comprova pagamento nem implica renúncia à garantia.';
  $doc=['kind'=>$kind,'terms'=>$terms,'company'=>$company,'order'=>$order,'payments'=>$payments];
- if($kind==='canhoto'&&function_exists('fiscalEnabled')&&fiscalEnabled($s)){$f=fiscalTerms($s,$r);$doc['fiscalTermsHash']=signatureHash($f);$doc['fiscalTerms']=['entradas'=>$f['entradas'],'payments'=>$f['payments']];if($f['pagamento']==='A prazo'||$f['payments'])$doc['terms'].=' Aceito as condições da venda a prazo, incluindo a entrada e os vencimentos apresentados.';}
+ if($kind==='canhoto'){
+  $entries=array_map(fn($v)=>array_intersect_key($v,array_flip(['method','amountCents'])),$r['entradas']??[]);
+  $schedule=[];foreach($s['payments']??[] as $p)if($p['orderId']===$r['id']&&$p['environment']==='production'&&$p['method']==='BOLETO'&&$p['status']!=='CANCELLED'&&!empty($p['id'])){
+   $parts=array_values(array_filter($p['parts']??[],fn($x)=>($x['status']??'')!=='CANCELLED'));
+   $schedule[]=['count'=>$p['count']>1?count($parts):1,'amount'=>$p['count']>1?array_sum(array_column($parts,'amount')):$p['amount'],'dueDate'=>$p['dueDate'],'parts'=>array_map(fn($x)=>array_intersect_key($x,array_flip(['number','amount','dueDate'])),$parts)];
+  }
+  if($entries||$schedule)$doc['paymentTerms']=['entradas'=>$entries,'payments'=>$schedule];
+ }
  return $doc;
 }
 function signatureStrokes($value):array{

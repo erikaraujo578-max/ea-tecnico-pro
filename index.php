@@ -9,7 +9,6 @@ require __DIR__.'/app/label.php';
 require __DIR__.'/app/photos.php';
 require __DIR__.'/app/payments.php';
 require __DIR__.'/app/signatures.php';
-require __DIR__.'/app/fiscal.php';
 require __DIR__.'/app/updates.php';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
@@ -62,7 +61,6 @@ try{
   if($route==='team/audit'&&$method==='GET')out(array_reverse(array_slice(state($t)['audit'],-150)));
  }
  if(str_starts_with($route,'updates/'))handleUpdates($route,$method,$u,$b);
- if(str_starts_with($route,'fiscal/'))handleFiscal($route,$method,$u,$b);
  if(str_starts_with($route,'assinaturas/'))handleSignatures($route,$method,$u,$b);
  if($route==='catalogo/etiqueta')handleLabel($method,$u,$b);
  if(in_array($route,['ordens/pix','ordens/pix/finalizar'],true))handleImmediate($route,$method,$u,$b);
