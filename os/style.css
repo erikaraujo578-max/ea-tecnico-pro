@@ -232,3 +232,5 @@ body.dark .compactOrder .orderQuickLinks .orderWhatsApp{color:#54d58b}
 #entryField{border:1px solid var(--line);padding:12px;border-radius:10px;margin-bottom:10px}#entryField[hidden]{display:none!important}
 .boletoPanel .teamMember{flex-wrap:wrap;gap:8px}.boletoPanel .teamMember>span{min-width:100%;flex:1}
 .boletoPanel [data-receive-part],.boletoPanel [data-cancel-part]{min-height:44px}
+
+.fiscalOrder{text-align:left;margin:6px 0}.fiscalOrder small{color:var(--muted)}#fiscalContent details{margin:12px 0}#fiscalContent code{overflow-wrap:anywhere}

@@ -9,7 +9,9 @@ function signatureDocument(array $s,array $r,string $kind):array{
  $order['checklist']=array_map(fn($i)=>array_intersect_key($i,array_flip(['nome','texto','feito','label'])),$r['checklist']??[]);
  $payments=[];foreach($s['payments']??[] as $p)if($p['orderId']===$r['id'])$payments[]=array_intersect_key($p,array_flip(['id','environment','method','count','amount','dueDate','status','installment','received']));
  $terms=$kind==='orcamento'?'Aprovo o orçamento apresentado, com os itens, quantidades, valores e condições descritos neste documento.':'Confirmo o recebimento dos produtos e/ou a execução dos serviços descritos neste documento. Esta assinatura não comprova pagamento nem implica renúncia à garantia.';
- return ['kind'=>$kind,'terms'=>$terms,'company'=>$company,'order'=>$order,'payments'=>$payments];
+ $doc=['kind'=>$kind,'terms'=>$terms,'company'=>$company,'order'=>$order,'payments'=>$payments];
+ if($kind==='canhoto'&&function_exists('fiscalEnabled')&&fiscalEnabled($s)){$f=fiscalTerms($s,$r);$doc['fiscalTermsHash']=signatureHash($f);$doc['fiscalTerms']=['entradas'=>$f['entradas'],'payments'=>$f['payments']];if($f['pagamento']==='A prazo'||$f['payments'])$doc['terms'].=' Aceito as condições da venda a prazo, incluindo a entrada e os vencimentos apresentados.';}
+ return $doc;
 }
 function signatureStrokes($value):array{
  if(!is_array($value)||!array_is_list($value)||count($value)<1||count($value)>100)err('Assinatura inválida.');
