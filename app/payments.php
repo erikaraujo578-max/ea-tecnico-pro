@@ -90,7 +90,7 @@ function handlePayments($route,$method,$u,$b):never{
  $key=$e.':'.$id;
  if($route==='asaas/cobrar'){
   $m=$b['method']??'';$count=$b['installmentCount']??1;$due=$b['dueDate']??'';
-  if(!in_array($m,['PIX','BOLETO','CREDIT_CARD'],true)||!is_int($count)||$count<1||$count>24||($count>1&&$m!=='BOLETO')||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$due)||date('Y-m-d',strtotime($due))!==$due||$due<date('Y-m-d'))err('Dados da cobrança inválidos.');
+  if($m!=='BOLETO'||!is_int($count)||$count<1||$count>24||($count>1&&$m!=='BOLETO')||!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$due)||date('Y-m-d',strtotime($due))!==$due||$due<date('Y-m-d'))err('Dados da cobrança inválidos.');
   $r=mutate($t,function(&$s)use($key,$e,$id,$m,$count,$due,$u,$b,$t){
    $c=pcfg($s,$e);if(isset($s['payments'][$key]))return ['existing'=>true,'p'=>$s['payments'][$key],'c'=>$c];
    $o=$s['rows'][orderIndex($s,$id)];if($o['rev']!==($b['rev']??null)||in_array($o['situacao'],['Cancelado','Cancelada'],true))err('OS alterada ou cancelada.',409);

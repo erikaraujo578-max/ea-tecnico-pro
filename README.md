@@ -83,9 +83,9 @@ Os cartões mostram endereço e atalhos de contato. Nesta configuração, rotas 
 
 Em Administração, configure a chave de API da sua empresa e selecione Sandbox ou Produção. Comece pelo sandbox.
 
-- Pix: QR Code e copia e cola.
+- Pix: recebimento presencial confirmado pelo operador após conferir o banco, sem emitir cobrança.
 - Boleto: cobrança única ou até 24 parcelas mensais, mínimo local de R$ 10 por boleto.
-- Cartão: link seguro de cobrança única.
+- Cartão: registro de recebimento presencial.
 - Carnê: PDF oficial conforme permissões da conta.
 - Notificações: WhatsApp, SMS, e-mail e ligação em atraso conforme disponibilidade do gateway.
 
@@ -144,3 +144,9 @@ Em Produtos e estoque ou Serviços, baixe o CSV atual ou o modelo vazio. Importe
 Na ficha de produto, use Ler código de barras / QR para preencher o código. Na seleção de produtos da OS, escaneie o código cadastrado para marcar o produto correspondente; códigos desconhecidos ou duplicados exigem seleção/cadastro manual. QR é tratado como texto, nunca abre links. Câmera exige permissão e HTTPS; há entrada manual e decodificador local ZXing 0.21.3 (licença upstream incorporada em os/zxing.js). Nenhuma imagem da câmera é enviada ao servidor.
 
 Na assinatura horizontal, o quadro branco ocupa a tela e os controles Fechar, Apagar e Salvar ficam no rodapé. Salvar retorna à identificação e aceite se ainda não preenchidos; o documento só é registrado após consentimento explícito. A rotação depende do navegador.
+
+## Pagamento presencial e leitura de etiquetas
+
+Pix é registrado após confirmação manual do crédito no banco. O servidor salva o recebimento e exibe Pago via Pix com botão Finalizar OS. Somente boleto gera novas cobranças Asaas; cobranças antigas continuam consultáveis. A confirmação manual não consulta o banco.
+
+Fotografe a etiqueta do produto ou escolha uma imagem, recorte a área e confira nome, código interno e os dois preços extraídos antes de salvar. Estoque, unidade e custo continuam manuais. OCR requer tesseract-ocr, tesseract-ocr-por, timeout e proc_open no servidor Linux. O recorte JPEG é enviado ao servidor autenticado por HTTPS e descartado após a leitura. Sem OCR disponível, use cadastro manual ou leitor QR/código de barras. Menu lateral sem cartões individuais ou planos comerciais.

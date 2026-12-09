@@ -192,3 +192,17 @@ aside #centerOfflineBar{margin:10px 0 16px;padding:12px;flex-shrink:0}aside .cen
 #signFullActions button{min-height:44px}
 .codeScanner[open]{position:fixed;inset:0;margin:auto;width:min(650px,100vw);max-height:100dvh;display:flex;flex-direction:column;padding:0;background:var(--bg);color:var(--text);overflow:hidden}
 .codeScanner .catalogScreenHead{justify-content:space-between}.codeScanner .catalogScreenBody{overflow:auto}.codeScanner video{width:100%;max-height:46dvh;background:#000;object-fit:contain;border-radius:10px}.catalogCsvPanel .toolbar{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Flat, compact sidebar: no separate outlined cards. */
+aside{gap:12px!important;padding:16px!important}
+aside #nav{display:flex;flex-direction:column;gap:0!important}
+aside #nav button{border:0!important;border-radius:5px!important;box-shadow:none!important;background:transparent!important;min-height:44px;padding:10px 12px!important;font-weight:500}
+aside #nav button .chevron{display:none}
+aside #nav button.active{background:#38334f!important;color:#c4baff!important}
+body:not(.dark) aside #nav button.active{background:#33475b!important;color:#fff!important}
+aside #themeToggle,aside #checkAppUpdate,aside .sidebottom button{border:0!important;box-shadow:none!important;background:transparent!important;text-align:left;padding:10px 12px!important;margin:0!important;min-height:40px}
+aside .sidebottom{gap:0!important;border-top:1px solid var(--line);padding-top:8px}
+#appVersionLabel{margin:0 12px!important}
+.pixPaid{text-align:center;padding:24px 12px;display:grid;gap:12px}.pixPaidMark{font-size:40px;color:#24b76b}.pixPaid strong{font-size:28px;color:#24b76b}
+#labelPreview{display:block;max-width:100%;width:auto;height:auto;max-height:48dvh;object-fit:contain;touch-action:none;margin:8px auto}
+#labelPreview[hidden],#labelReview[hidden]{display:none!important}

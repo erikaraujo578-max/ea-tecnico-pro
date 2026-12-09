@@ -5,7 +5,7 @@ RewriteRule ^(?:app|storage|tests|tools)(?:/|$) - [F,L,NC]
 RewriteRule (^|/)\. - [F,L]
 RewriteRule ^(?:os/)?prumo/api(?:/.*)?$ index.php [L,QSA]
 RewriteRule ^(?:index\.html)?$ index.php [L,QSA]
-RewriteRule ^((?:app|upgrade|clientes|billing|reports|storage|signatures|updates|catalog-tools|zxing|offline|pwa|scope|sw)\.js|style\.css|logo\.svg|manifest\.webmanifest|offline\.html|icon-(?:[0-9]+|maskable-512)\.png)$ os/$1 [L]
+RewriteRule ^((?:app|upgrade|clientes|billing|reports|storage|signatures|updates|catalog-tools|label-tools|zxing|offline|pwa|scope|sw)\.js|style\.css|logo\.svg|manifest\.webmanifest|offline\.html|icon-(?:[0-9]+|maskable-512)\.png)$ os/$1 [L]
 <FilesMatch "(^\.|\.sql$|\.md$)">
 Require all denied
 </FilesMatch>
