@@ -94,6 +94,14 @@ function showCatalogList(type,query=''){
  const d=$('catalogPicker'),c=catalogSelection,key=catalogType(type),label=catalogLabel(type);
  d.innerHTML='<div class="catalogScreenHead"><button type="button" id="catalogClose" aria-label="Voltar">‹</button><h2 id="catalogPickerTitle">'+(type==='Peças'?'Selecionar produtos':'Selecionar serviços')+'</h2></div><div id="catalogBody" class="catalogScreenBody"><label>Pesquisar '+label+'<input id="catalogSearch" placeholder="Nome, código ou descrição" autocomplete="off"></label><button type="button" id="catalogNew" class="primary catalogWide">+ Cadastrar '+label+'</button><p id="catalogNotice" class="hint" role="status"></p><div id="catalogResults" class="catalogPickerList"></div><button type="button" id="catalogManual" class="catalogWide">Adicionar item avulso</button></div><div class="catalogScreenFoot"><small id="catalogCount"></small><button type="button" id="catalogApply" class="primary">Adicionar selecionados à O.S</button></div>';
  $('catalogSearch').value=query;
+ if(key==='estoque'){
+ const scan=document.createElement('button');scan.type='button';scan.textContent='Ler código de barras / QR';scan.className='catalogWide';$('catalogSearch').closest('label').after(scan);
+ scan.onclick=async()=>{const code=await scanProductCode();if(code===null||catalogSelection!==c||!d.open)return;const found=catalogCodeMatches(code,ws[key]||[]);$('catalogSearch').value=code;
+ if(found.length===1){c.selected.set(found[0].id,true);$('catalogNotice').textContent='Produto selecionado: '+found[0].nome}
+ else $('catalogNotice').textContent=found.length?'Código duplicado. Selecione o produto correto na lista.':'Código não cadastrado. Cadastre o produto ou pesquise pelo nome.';
+ $('catalogSearch').dispatchEvent(new Event('input'))};
+ }
+
  const canCreate=isAdmin()&&!centerOfflineActive();$('catalogNew').disabled=!canCreate;
  if(!canCreate)$('catalogNotice').textContent=!isAdmin()?'Somente administradores podem cadastrar no catálogo.':'Conecte-se para cadastrar novos itens.';
  const count=()=>{$('catalogCount').textContent=c.selected.size+' selecionado(s) · ajuste a quantidade na OS'};
@@ -120,6 +128,7 @@ function showCatalogCreate(type){
  $('catalogApply').disabled=true;
  entry.innerHTML='<h3>Cadastrar '+label+'</h3><label>Nome<input id="catName" maxlength="160" autocomplete="off"></label>'+(key==='estoque'?'<label>Código<input id="catCode" maxlength="160"></label><div class="formgrid"><label>Quantidade em estoque<input id="catStock" type="number" min="0" step=".001" value="0"></label><label>Custo unitário<input id="catCost" type="number" min="0" step=".01" value="0"></label></div>':'')+'<label>Unidade de medida<select id="catUnit">'+unitOptions()+'</select></label><label>Descrição<textarea id="catDesc" maxlength="600"></textarea></label><div class="formgrid"><label>Preço à vista (R$)<input id="catCash" type="number" min="0" step=".01" placeholder="0,00"></label><label>Preço a prazo (R$)<input id="catTerm" type="number" min="0" step=".01" placeholder="Igual ao preço à vista"></label></div><div class="toolbar"><button type="button" id="catBack">Voltar</button><button type="button" class="primary" id="catSave">Salvar e selecionar</button></div><p id="catError" role="status"></p>';
  const save=$('catSave'),back=$('catBack'),error=$('catError');
+ if(key==='estoque'){const input=$('catCode'),scan=document.createElement('button');scan.type='button';scan.className='catalogWide';scan.textContent='Ler código de barras / QR';input.after(scan);scan.onclick=async()=>{const code=await scanProductCode();if(code!==null&&input.isConnected)input.value=code};}
  back.onclick=()=>showCatalogList(type);
  save.onclick=async()=>{
   if(save.disabled)return;

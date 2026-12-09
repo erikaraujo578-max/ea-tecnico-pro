@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__.'/app/db.php';
 require __DIR__.'/app/prices.php';
 require __DIR__.'/app/orders.php';
+require __DIR__.'/app/catalog.php';
 require __DIR__.'/app/photos.php';
 require __DIR__.'/app/payments.php';
 require __DIR__.'/app/signatures.php';
@@ -59,6 +60,7 @@ try{
  }
  if(str_starts_with($route,'updates/'))handleUpdates($route,$method,$u,$b);
  if(str_starts_with($route,'assinaturas/'))handleSignatures($route,$method,$u,$b);
+ if($route==='catalogo/importar')handleCatalogImport($method,$u,$b);
  if($route==='workspace'||str_starts_with($route,'ordens'))handleOrders($route,$method,$u,$b);
  if($route==='storage'||str_starts_with($route,'fotos/'))handlePhotos($route,$method,$u,$b,$raw);
  if(str_starts_with($route,'asaas/'))handlePayments($route,$method,$u,$b);

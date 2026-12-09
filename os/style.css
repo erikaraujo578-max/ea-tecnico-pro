@@ -178,3 +178,17 @@ aside #centerOfflineBar{margin:10px 0 16px;padding:12px;flex-shrink:0}aside .cen
 :fullscreen #signatureDialog.signatureFull{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;background:var(--bg)}
 #signatureDialog.signatureFull #signCanvas{object-fit:fill;height:auto;max-height:none;aspect-ratio:5/2}
 @media(orientation:landscape){#signatureDialog.signatureFull #signatureBody{padding:8px 12px}#signatureDialog.signatureFull #signPad{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2.6fr);grid-template-rows:auto auto auto auto auto minmax(0,1fr) auto;gap:6px;align-items:center}#signatureDialog.signatureFull .signBoard{grid-column:2;grid-row:1 / 7;align-self:stretch;min-height:0;max-height:none}#signatureDialog.signatureFull #signCanvas{width:min(100%,calc((100dvh - 120px) * 2.5));height:auto;max-height:none}#signatureDialog.signatureFull .signActions{grid-column:1 / -1;position:static;margin:0}#signatureDialog.signatureFull .signatureAccept{grid-column:1;font-size:12px}#signatureDialog.signatureFull #signStatus{grid-column:1 / -1;margin:0}#signatureDialog.signatureFull .signTools{margin:0}#signatureDialog.signatureFull .catalogScreenHead{padding:4px 12px}}
+
+/* Fullscreen signing: only the white pad and its three controls. */
+#signFullActions{display:none}
+#signatureDialog.signatureFull[open]{background:#fff!important;padding:0!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;overflow:hidden!important}
+#signatureDialog.signatureFull>.catalogScreenHead{display:none!important}
+#signatureDialog.signatureFull #signatureBody{padding:0!important;overflow:hidden!important;background:#fff!important}
+#signatureDialog.signatureFull #signPad{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto!important;gap:0!important;height:100%!important;padding:0!important}
+#signatureDialog.signatureFull #signPad>:not(.signBoard):not(#signFullActions){display:none!important}
+#signatureDialog.signatureFull .signBoard{grid-column:1!important;grid-row:1!important;display:flex!important;min-height:0!important;width:100%!important;height:100%!important;max-height:none!important;overflow:hidden!important;background:white}
+#signatureDialog.signatureFull #signCanvas{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:fill!important;border:0!important;border-radius:0!important}
+#signatureDialog.signatureFull #signFullActions{display:grid!important;grid-column:1!important;grid-row:2!important;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#202226}
+#signFullActions button{min-height:44px}
+.codeScanner[open]{position:fixed;inset:0;margin:auto;width:min(650px,100vw);max-height:100dvh;display:flex;flex-direction:column;padding:0;background:var(--bg);color:var(--text);overflow:hidden}
+.codeScanner .catalogScreenHead{justify-content:space-between}.codeScanner .catalogScreenBody{overflow:auto}.codeScanner video{width:100%;max-height:46dvh;background:#000;object-fit:contain;border-radius:10px}.catalogCsvPanel .toolbar{display:flex;flex-wrap:wrap;gap:8px}

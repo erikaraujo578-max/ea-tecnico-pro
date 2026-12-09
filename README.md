@@ -136,3 +136,11 @@ A área de assinatura pode ser ampliada para tela cheia, mantendo os traços, li
 O administrador pode enviar um ZIP oficial de atualização assinado. O proprietário da hospedagem precisa ativar o atualizador uma única vez, configurar sua senha própria e o processador de pacotes. Consulte [o guia do atualizador](tools/UPDATES.md). O ZIP de instalação completa não é um ZIP de atualização. O atualizador confere a assinatura, os hashes, a edição e a versão e guarda backup do código, preservando .env, banco e anexos. Sincronize todos os dispositivos e faça backup do banco antes de atualizar. A hospedagem precisa permitir Python 3, OpenSSL e PHP CLI, além de SSH ou cron para processar a fila.
 
 A assinatura do cliente pode abrir a tela cheia e solicitar orientação horizontal ao navegador. Se o navegador não aceitar o bloqueio de orientação, vire o celular manualmente. A orientação é liberada ao sair da área de assinatura.
+
+## Catálogo CSV, leitor de códigos e assinatura
+
+Em Produtos e estoque ou Serviços, baixe o CSV atual ou o modelo vazio. Importe UTF-8 com separador ponto e vírgula (ou vírgula), até 500 registros/300 KB por arquivo. A prévia informa novos e duplicados; a confirmação adiciona somente novos registros, sem sobrescrever dados. Preços com ponto ou vírgula decimal, sem separador de milhar; códigos devem ser tratados como texto para preservar zeros iniciais. Importação exige administrador online.
+
+Na ficha de produto, use Ler código de barras / QR para preencher o código. Na seleção de produtos da OS, escaneie o código cadastrado para marcar o produto correspondente; códigos desconhecidos ou duplicados exigem seleção/cadastro manual. QR é tratado como texto, nunca abre links. Câmera exige permissão e HTTPS; há entrada manual e decodificador local ZXing 0.21.3 (licença upstream incorporada em os/zxing.js). Nenhuma imagem da câmera é enviada ao servidor.
+
+Na assinatura horizontal, o quadro branco ocupa a tela e os controles Fechar, Apagar e Salvar ficam no rodapé. Salvar retorna à identificação e aceite se ainda não preenchidos; o documento só é registrado após consentimento explícito. A rotação depende do navegador.
