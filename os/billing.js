@@ -53,6 +53,7 @@ async function confirmImmediatePix(mode,amount){
   const payload=Object.fromEntries(new FormData(f));Object.assign(payload,orderPayload(),{recebido:String(original.recebido||'0'),pagamento:oldPayment});
   if(draft.id)Object.assign(payload,{id:draft.id,rev:draft.rev});
   const saved=await api('ordens',payload);editing=saved;
+  const index=rows.findIndex(r=>r.id===saved.id);if(index>=0)rows[index]=saved;else rows.push(saved);
   const cents=Math.round((Number(saved.valor)-Number(saved.recebido||0))*100);
   if(cents!==Math.round(amount*100))throw Error('Valor divergente. Confira a OS.');
   if(cents===0){$('dialog').close();showPixPaid(saved);return}
@@ -78,7 +79,7 @@ async function openFinalize(){
  $('chargeBody').innerHTML='<p>Consultando opções de cobrança…</p>';showCharge();
  let cfg=null;try{if(accountInfo.email)cfg=await api('asaas/config')}catch(e){billingError(e)}
  if(!$('chargeDialog').open||epoch!==chargeEpoch||editing!==draft)return;billingConfig=cfg;
- if(editing.id&&accountInfo.email){try{const list=await api('asaas/cobrancas');if(!$('chargeDialog').open||epoch!==chargeEpoch||editing!==draft)return;const existing=list.find(r=>r.orderId===editing.id&&r.environment==='production')||list.find(r=>r.orderId===editing.id&&r.environment===cfg?.environment);if(existing){await consultCharge(editing.id,existing.environment);return}}catch(e){if(!$('chargeDialog').open)return;$('chargeBody').innerHTML='<p>'+esc(e.message)+'</p><p>Não foi possível verificar cobranças anteriores. Feche e tente novamente.</p>';return}}
+ if(editing.id&&accountInfo.email){try{const list=await api('asaas/cobrancas');if(!$('chargeDialog').open||epoch!==chargeEpoch||editing!==draft)return;const eligible=list.filter(r=>r.status!=='CANCELLED'&&!r.archived);const existing=eligible.find(r=>r.orderId===editing.id&&r.environment==='production')||eligible.find(r=>r.orderId===editing.id&&r.environment===cfg?.environment);if(existing){await consultCharge(editing.id,existing.environment);return}}catch(e){if(!$('chargeDialog').open)return;$('chargeBody').innerHTML='<p>'+esc(e.message)+'</p><p>Não foi possível verificar cobranças anteriores. Feche e tente novamente.</p>';return}}
  let amount=orderAmount();const client=knownClient(currentClient()),originalMode=orderPriceMode,priceLocked=Number(f.elements.recebido.value||0)>0;
  const options=[['PIX','Pix','Recebimento imediato — confirme no banco, sem gerar cobrança'],['BOLETO','A prazo','Boleto único ou parcelado mensalmente'],['CREDIT_CARD','Cartão','Registrar recebimento presencial, sem cobrança online'],['CASH','Dinheiro','Registrar recebimento presencial'],['NONE','Sem cobrança agora','Concluir o serviço sem registrar recebimento']];
  const reason=!cfg?.configured?'Configure a chave Asaas em Configurações para cobrar online.':!client?.documento?'Cadastre CPF/CNPJ na ficha do cliente para cobrar online.':'';

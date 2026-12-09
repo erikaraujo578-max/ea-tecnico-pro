@@ -77,7 +77,7 @@ Acesse install/status para criar as tabelas, confira a proteção e abra o aplic
 
 O preço a prazo vazio equivale ao preço à vista. Pix, dinheiro e cartão em cobrança única usam preço à vista; boleto único ou parcelado usa preço a prazo. Alterações no catálogo não alteram preços registrados nas OS. Estoque de controle manual, sem conversão de embalagens. Cadastro permanente de catálogo exige administrador online.
 
-Os cartões mostram endereço e atalhos de contato. Nesta configuração, rotas textuais são restritas a 89 logradouros da sede de Lagamar-MG, extraídos do CNEFE 2022 do IBGE. Endereço desconhecido ou de outra cidade exige coordenadas válidas salvas para mostrar Maps. A lista pode omitir ruas novas e não contém registros individuais de domicílios.
+Os cartões compactos mostram nome e valor lado a lado, status, número, data, descrição, endereço e ícones independentes de Maps e WhatsApp. Nesta configuração, rotas textuais são restritas a 89 logradouros da sede de Lagamar-MG, extraídos do CNEFE 2022 do IBGE. Endereço desconhecido ou de outra cidade exige coordenadas válidas salvas para mostrar Maps. A lista pode omitir ruas novas e não contém registros individuais de domicílios.
 
 ## Pagamentos com Asaas
 

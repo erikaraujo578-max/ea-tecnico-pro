@@ -30,7 +30,7 @@ try{
   if(isset($_SERVER['HTTP_SEC_FETCH_SITE'])&&!in_array($_SERVER['HTTP_SEC_FETCH_SITE'],['same-origin','none'],true))err('Origem não permitida.',403);
  }
  if((int)($_SERVER['CONTENT_LENGTH']??0)>2100000)err('Arquivo muito grande.',413);
- $raw=file_get_contents('php://input');$b=str_starts_with($_SERVER['CONTENT_TYPE']??'','application/json')?json_decode($raw,true,512,JSON_THROW_ON_ERROR):[];
+ $raw=file_get_contents('php://input',false,null,0,2100001);if($raw===false)err('Não foi possível ler a requisição.',400);if(strlen($raw)>2100000)err('Arquivo muito grande.',413);try{$b=str_starts_with($_SERVER['CONTENT_TYPE']??'','application/json')?json_decode($raw,true,512,JSON_THROW_ON_ERROR):[];}catch(JsonException $e){err('JSON inválido.',400);}
  if(!is_array($b))err('Dados inválidos.');
  if($route==='install/status'&&$method==='GET'){install();out(['ok'=>true,'php'=>PHP_VERSION,'database'=>'MySQL']);}
  if($route==='auth/register'&&$method==='POST'){
@@ -69,4 +69,4 @@ try{
  if($route==='storage'||str_starts_with($route,'fotos/'))handlePhotos($route,$method,$u,$b,$raw);
  if(str_starts_with($route,'asaas/'))handlePayments($route,$method,$u,$b);
  err('Rota não encontrada.',404);
-}catch(Throwable $x){$status=$x instanceof RuntimeException&&$x->getCode()>=400&&$x->getCode()<600?$x->getCode():500;out(['message'=>$status===500?'Não foi possível concluir. Confira a configuração do banco e os logs do PHP.':$x->getMessage()],$status);}
+}catch(Throwable $x){$status=$x instanceof RuntimeException&&$x->getCode()>=400&&$x->getCode()<600?$x->getCode():500;if($status===500)error_log('EATECH OS internal failure: '.get_class($x).' at '.basename($x->getFile()).':'.$x->getLine().' (code '.(int)$x->getCode().')');out(['message'=>$status===500?'Não foi possível concluir. Confira a configuração do banco e os logs do PHP.':$x->getMessage()],$status);}

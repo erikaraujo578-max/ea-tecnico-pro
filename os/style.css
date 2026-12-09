@@ -206,3 +206,25 @@ aside .sidebottom{gap:0!important;border-top:1px solid var(--line);padding-top:8
 .pixPaid{text-align:center;padding:24px 12px;display:grid;gap:12px}.pixPaidMark{font-size:40px;color:#24b76b}.pixPaid strong{font-size:28px;color:#24b76b}
 #labelPreview{display:block;max-width:100%;width:auto;height:auto;max-height:48dvh;object-fit:contain;touch-action:none;margin:8px auto}
 #labelPreview[hidden],#labelReview[hidden]{display:none!important}
+
+/* Compact order cards: no lost fields; contact controls remain independent. */
+.ordercards{gap:8px}
+.compactOrder{border-radius:10px}
+.compactOrder>.ordercard{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:10px 12px 2px;min-height:0;text-align:left}
+.compactOrder .orderNameRow,.compactOrder .orderMetaRow{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 10px;min-width:0}
+.compactOrder .orderNameRow b{font-size:15px;line-height:1.25;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.compactOrder .orderNameRow strong{font-size:13px;flex:none;white-space:nowrap}
+.compactOrder .statusline{margin:0;font-size:12px;gap:6px;align-items:center}
+.compactOrder .orderMetaRow small,.compactOrder .orderCreated{font-size:12px;line-height:1.3;color:var(--muted)}
+.compactOrder .orderService{font-size:13px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+.compactOrder .orderContactRow{display:flex;align-items:center;gap:4px;padding:0 8px 5px 12px}
+.compactOrder .orderAddress{display:flex;align-items:center;flex:1;min-width:0;gap:5px;font-size:12px;line-height:1.3;margin:0;padding:6px 0;min-height:44px;background:transparent!important;border:0;box-shadow:none;text-align:left;white-space:normal}
+.compactOrder .orderAddress span{min-width:0;overflow-wrap:anywhere}
+.compactOrder .orderQuickLinks,.compactOrder .orderQuickLinks.noRoute{display:flex;align-items:center;gap:2px;padding:0;flex:none}
+.compactOrder .orderQuickLinks button{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;border-radius:8px;box-shadow:none;background:transparent}
+.compactOrder .orderQuickLinks .orderWhatsApp{color:#16834d;background:transparent}
+body.dark .compactOrder .orderQuickLinks .orderWhatsApp{color:#54d58b}
+.compactOrder .orderQuickLinks svg{width:21px;height:21px}
+.compactOrder .orderAddress svg{width:15px;height:15px}
+.compactOrder .orderQuickLinks button:focus-visible,.compactOrder .orderAddress:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media(max-width:380px){.compactOrder>.ordercard{padding:8px 10px 1px}.compactOrder .orderContactRow{padding-left:10px}}

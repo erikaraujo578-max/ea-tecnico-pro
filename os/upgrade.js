@@ -24,14 +24,14 @@ function orderContactData(r){
  const gps=validSavedGPS(r.localizacao)||validSavedGPS(getLocation(c));
  return {c,gps};
 }
-function orderQuickLinks(r){
- const {c,gps}=orderContactData(r),maps=directions(c,gps),tel=phone(c.contato)||clientPhone(c);
- const shortcut=(label,icon,url,cls)=>'<button type="button" class="'+cls+'" '+(url?'data-external="'+esc(url)+'"':'disabled aria-disabled="true"')+'>'+icon+'<span>'+label+'</span></button>';
+function orderQuickLinks(r,contact=orderContactData(r)){
+ const {c,gps}=contact,maps=directions(c,gps),tel=phone(c.contato)||clientPhone(c);
+ const shortcut=(label,icon,url,cls)=>'<button type="button" class="'+cls+'" aria-label="'+esc(label)+'" title="'+esc(url?label:'Telefone não cadastrado')+'" '+(url?'data-external="'+esc(url)+'"':'disabled aria-disabled="true"')+'>'+icon+'</button>';
  return '<div class="orderQuickLinks'+(maps?'':' noRoute')+'">'+(maps?shortcut('Maps',pin,maps,'orderMaps'):'')+shortcut('WhatsApp',chatIcon,tel?'https://wa.me/'+tel:'','orderWhatsApp')+'</div>';
 }
 function orderCards(list){return list.length?'<div class="ordercards">'+list.map(r=>{
- const {c}=orderContactData(r);
- return '<article class="orderCardWrap"><button type="button" class="ordercard" data-action="os" data-id="'+esc(r.id)+'"><span class="statusline"><span class="dot '+statusColor(r.situacao)+'"></span>'+esc(statusOf(r.situacao))+'</span><b>'+esc(r.cliente)+'</b><small>Pedido n. '+esc(r.id<0?'Local (a sincronizar)':orderNumber(r))+'</small>'+(r.offlinePending?'<small class="offlinePending">Alteração local pendente</small>':'')+'<small>Criado em '+date(r.criado||r.data)+'</small><small class="orderAddress">'+pin+'<span>'+esc(c.endereco||(orderContactData(r).gps?'Localização GPS cadastrada':'Endereço não cadastrado'))+'</span></small><div class="ordercardfoot"><span>'+esc(r.servico||r.nota||r.referencia||r.equipamento||'Sem descrição do serviço')+'</span><strong>'+br(r.valor)+'</strong></div></button>'+orderQuickLinks(r)+'</article>';
+ const contact=orderContactData(r),{c,gps}=contact,open='data-action="os" data-id="'+esc(r.id)+'"';
+ return '<article class="orderCardWrap compactOrder"><button type="button" class="ordercard" '+open+'><span class="orderNameRow"><b>'+esc(r.cliente)+'</b><strong>'+br(r.valor)+'</strong></span><span class="orderMetaRow"><span class="statusline"><span class="dot '+statusColor(r.situacao)+'"></span>'+esc(statusOf(r.situacao))+'</span><small>Pedido n. '+esc(r.id<0?'Local (a sincronizar)':orderNumber(r))+'</small></span><small class="orderCreated">Criado em '+esc(date(r.criado||r.data))+'</small>'+(r.offlinePending?'<small class="offlinePending">Alteração local pendente</small>':'')+'<span class="orderService">'+esc(r.servico||r.nota||r.referencia||r.equipamento||'Sem descrição do serviço')+'</span></button><div class="orderContactRow"><button type="button" class="orderAddress" '+open+'>'+pin+'<span>'+esc(c.endereco||(gps?'Localização GPS cadastrada':'Endereço não cadastrado'))+'</span></button>'+orderQuickLinks(r,contact)+'</div></article>';
  }).join('')+'</div>':'<div class="empty">Nenhum pedido encontrado.</div>'}
 drawOrders=function(){if(!$('orderList'))return;const list=rows.filter(r=>(!day||r.data===day)&&(!filter||statusOf(r.situacao)===filter)&&catalogNormalize([r.id,r.cliente,r.servico,r.tecnico,r.equipamento,r.referencia,r.contato,orderContactData(r).c.endereco].join(' ')).includes(catalogNormalize(query))).sort((a,b)=>page===2?((a.data||'9999')+' '+(a.inicio||'')).localeCompare((b.data||'9999')+' '+(b.inicio||'')):b.id-a.id);$('orderList').innerHTML=orderCards(list)};
 render=function(){
