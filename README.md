@@ -122,3 +122,9 @@ Foram realizados testes PHP/JS, rotas Apache/PHP-FPM em raiz e subpastas, arquiv
 ## Licença e autoria
 
 Desenvolvido por **Erik Araujo**. Consulte a [licença MIT](LICENSE).
+
+## Assinatura eletrônica do cliente
+
+Abra uma OS salva e sincronizada e escolha **Documentos assinados / assinatura do cliente** no resumo. O cliente confere o orçamento ou canhoto, informa o nome, assina com o dedo e confirma o aceite. O conteúdo histórico, traços, revisão, horário, operador e hash de integridade são guardados separadamente da OS editável. Consulte e imprima ou salve como PDF; boletos e carnês vinculados à OS aparecem na mesma tela.
+
+A coleta exige conexão e não comprova pagamento. É assinatura eletrônica manuscrita, sem certificado ICP-Brasil ou autenticação independente do signatário. O canhoto é documento de atendimento, não nota fiscal. Documentos assinados não entram no cache offline. Proteja os dados e inclua o banco nos backups.

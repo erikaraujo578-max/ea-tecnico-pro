@@ -5,6 +5,7 @@ require __DIR__.'/app/prices.php';
 require __DIR__.'/app/orders.php';
 require __DIR__.'/app/photos.php';
 require __DIR__.'/app/payments.php';
+require __DIR__.'/app/signatures.php';
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
@@ -55,6 +56,7 @@ try{
   if($route==='team/member'&&$method==='POST'){if(!is_bool($b['disabled']??null))err('Estado inválido.');$id=$b['id']??'';q("UPDATE co_accounts SET disabled=? WHERE team=? AND id=? AND role='technician'",[(int)$b['disabled'],$t,$id]);q("DELETE FROM co_sessions WHERE account IN (SELECT id FROM co_accounts WHERE team=? AND id=? AND role='technician' AND disabled=1)",[$t,$id]);out(['ok'=>true]);}
   if($route==='team/audit'&&$method==='GET')out(array_reverse(array_slice(state($t)['audit'],-150)));
  }
+ if(str_starts_with($route,'assinaturas/'))handleSignatures($route,$method,$u,$b);
  if($route==='workspace'||str_starts_with($route,'ordens'))handleOrders($route,$method,$u,$b);
  if($route==='storage'||str_starts_with($route,'fotos/'))handlePhotos($route,$method,$u,$b,$raw);
  if(str_starts_with($route,'asaas/'))handlePayments($route,$method,$u,$b);
