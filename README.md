@@ -150,3 +150,9 @@ Na assinatura horizontal, o quadro branco ocupa a tela e os controles Fechar, Ap
 Pix é registrado após confirmação manual do crédito no banco. O servidor salva o recebimento e exibe Pago via Pix com botão Finalizar OS. Somente boleto gera novas cobranças Asaas; cobranças antigas continuam consultáveis. A confirmação manual não consulta o banco.
 
 Fotografe a etiqueta do produto ou escolha uma imagem, recorte a área e confira nome, código interno e os dois preços extraídos antes de salvar. Estoque, unidade e custo continuam manuais. OCR requer tesseract-ocr, tesseract-ocr-por, timeout e proc_open no servidor Linux. O recorte JPEG é enviado ao servidor autenticado por HTTPS e descartado após a leitura. Sem OCR disponível, use cadastro manual ou leitor QR/código de barras. Menu lateral sem cartões individuais ou planos comerciais.
+
+## Entrada e recebimento presencial de parcelas
+
+Na finalização a prazo em produção, informe a entrada já recebida por Pix ou dinheiro. A tabela de preços escolhida é preservada; somente o saldo restante gera boleto, com mínimo de R$ 10 por parcela. A entrada e a reserva da cobrança são registradas juntas antes da emissão. Se a emissão ficar inconclusiva, consulte a cobrança existente; não emita novamente.
+
+Administradores podem registrar recebimento integral presencial de cada boleto. A baixa oficial receiveInCash do Asaas é conciliada antes de registrar como pago. Boletos com valores alterados, juros ou descontos divergentes precisam ser conferidos diretamente no Asaas. Cancelar não significa receber. O histórico permanece salvo. Sandbox não altera o financeiro real. Notificações automáticas usam e-mail, SMS, WhatsApp e ligação em atraso conforme os contatos e as regras do Asaas. Para cobranças antigas, use Conferir / ativar avisos automáticos. Entrega e tarifas dependem do gateway.

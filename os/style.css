@@ -228,3 +228,7 @@ body.dark .compactOrder .orderQuickLinks .orderWhatsApp{color:#54d58b}
 .compactOrder .orderAddress svg{width:15px;height:15px}
 .compactOrder .orderQuickLinks button:focus-visible,.compactOrder .orderAddress:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 @media(max-width:380px){.compactOrder>.ordercard{padding:8px 10px 1px}.compactOrder .orderContactRow{padding-left:10px}}
+
+#entryField{border:1px solid var(--line);padding:12px;border-radius:10px;margin-bottom:10px}#entryField[hidden]{display:none!important}
+.boletoPanel .teamMember{flex-wrap:wrap;gap:8px}.boletoPanel .teamMember>span{min-width:100%;flex:1}
+.boletoPanel [data-receive-part],.boletoPanel [data-cancel-part]{min-height:44px}

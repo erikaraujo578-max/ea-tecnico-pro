@@ -45,6 +45,7 @@ function handleOrders($route,$method,$u,$b):never{
   $r['itens']=$items;
 
   if(money($r['recebido'])>money($r['valor']))err('Recebido acima do total.');
+  if(!empty($old['entradas'])&&money($r['recebido'])<money($old['recebido']))err('Preserve a entrada registrada.',409);
   money($r['custo']);$r['checklist']=$b['checklist']??$old['checklist']??[];if(!is_array($r['checklist'])||count($r['checklist'])>40)err('Checklist inválido.');
   if($r['data']!==''&&(!preg_match('/^\d{4}-\d{2}-\d{2}$/D',$r['data'])||date('Y-m-d',strtotime($r['data']))!==$r['data']))err('Data inválida.',422);
   if($r['inicio']||$r['fim']){if(!$r['data']||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$r['inicio'])||!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/D',$r['fim'])||$r['fim']<=$r['inicio'])err('Horário inválido.',422);foreach($s['rows'] as $x)if(empty($x['excluidoEm'])&&$x['id']!==($old['id']??null)&&!in_array($x['situacao'],['Cancelado','Cancelada'])&&$x['tecnico']===$r['tecnico']&&$x['data']===$r['data']&&$x['inicio']<$r['fim']&&$x['fim']>$r['inicio'])err('Conflito de agenda.',422);}
