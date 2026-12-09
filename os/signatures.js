@@ -5,10 +5,27 @@ function signedDocumentHtml(d){
 }
 function signatureInk(strokes){return '<svg class="signatureInk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" role="img" aria-label="Assinatura manuscrita" fill="none" stroke="#172033" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">'+strokes.map(line=>'<polyline points="'+line.map(p=>Number(p[0])+','+Number(p[1])).join(' ')+'"/>').join('')+'</svg>'}
 function signatureRecordHtml(r){return signedDocumentHtml(r.document)+'<div class="signedProof"><h3>Assinatura do cliente</h3>'+signatureInk(r.strokes)+'<p><b>'+esc(r.name)+'</b></p><p>Data e hora: '+esc(new Date(r.signedAt).toLocaleString('pt-BR'))+'</p><p>Coletada por: '+esc(r.operator.nome)+'</p><p>Revisão: '+esc(r.revision)+' · Registro: '+esc(r.id)+'</p><small>Integridade SHA-256: '+esc(r.integrity)+'</small></div>'}
+let signatureOrientationOwned=false,signatureFullscreenOwned=false,signatureRotationGeneration=0;
+function signatureReleaseRotation(){
+ signatureRotationGeneration++;
+ if(signatureOrientationOwned){try{screen.orientation?.unlock()}catch{}signatureOrientationOwned=false}
+ if(signatureFullscreenOwned){signatureFullscreenOwned=false;if(document.fullscreenElement===document.documentElement)document.exitFullscreen?.().catch(()=>{})}
+}
+async function signatureLandscape(){
+ const generation=++signatureRotationGeneration;
+ try{
+  if(!document.fullscreenElement&&document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();signatureFullscreenOwned=true}
+  if(generation!==signatureRotationGeneration||!signatureDialog.open||!signatureDialog.classList.contains('signatureFull')){signatureReleaseRotation();return}
+  if(screen.orientation?.lock){await screen.orientation.lock('landscape');signatureOrientationOwned=true}
+ }catch{}
+ if(generation!==signatureRotationGeneration){signatureReleaseRotation();return}
+ if($('signRotateHint'))$('signRotateHint').textContent=matchMedia('(orientation: portrait)').matches?'Se a tela não girar, ative a rotação automática e vire o celular.':'';
+}
 let signatureDialog=null,signatureSerial=0;
+document.addEventListener('fullscreenchange',()=>{if(signatureFullscreenOwned&&!document.fullscreenElement){signatureFullscreenOwned=false;signatureReleaseRotation()}});
 function signatureModal(title){
- if(!signatureDialog){signatureDialog=document.createElement('dialog');signatureDialog.id='signatureDialog';document.body.append(signatureDialog);signatureDialog.addEventListener('close',()=>{signatureSerial++;signatureDialog.replaceChildren()})}
- signatureDialog.classList.remove('signatureFull');signatureDialog.innerHTML='<header class="catalogScreenHead"><button type="button" id="signatureClose" aria-label="Fechar">‹</button><h2>'+esc(title)+'</h2></header><div class="catalogScreenBody" id="signatureBody"><p>Carregando…</p></div>';
+ if(!signatureDialog){signatureDialog=document.createElement('dialog');signatureDialog.id='signatureDialog';document.body.append(signatureDialog);signatureDialog.addEventListener('close',()=>{signatureReleaseRotation();signatureSerial++;signatureDialog.replaceChildren()})}
+ signatureReleaseRotation();signatureDialog.classList.remove('signatureFull');signatureDialog.innerHTML='<header class="catalogScreenHead"><button type="button" id="signatureClose" aria-label="Fechar">‹</button><h2>'+esc(title)+'</h2></header><div class="catalogScreenBody" id="signatureBody"><p>Carregando…</p></div>';
  $('signatureClose').onclick=()=>signatureDialog.close();if(!signatureDialog.open)signatureDialog.showModal();return ++signatureSerial;
 }
 async function showSignatureList(id){
@@ -30,7 +47,7 @@ async function showSignatureCapture(id,kind){
  const gen=signatureModal(kind==='orcamento'?'Aprovação do orçamento':'Assinar canhoto'),owner=accountInfo.id;
  try{
   const p=await api('assinaturas/'+id+'/'+kind);if(gen!==signatureSerial)return;
-  $('signatureBody').innerHTML=signedDocumentHtml(p.document)+'<section id="signPad"><h3>Identificação e assinatura</h3><label>Nome de quem assina<input id="signName" maxlength="160" autocomplete="off"></label><div class="signTools"><button type="button" id="signFull" aria-label="Abrir assinatura em tela cheia">⛶ Tela cheia</button></div><p class="signHint">Assine com o dedo acima da linha.</p><div class="signBoard"><canvas id="signCanvas" width="1000" height="400" aria-label="Área para assinatura manuscrita"></canvas></div><label class="signatureAccept"><input id="signAccept" type="checkbox"> Li o documento e confirmo o aceite acima. Concordo com o armazenamento da assinatura junto à OS.</label><div class="signActions"><button type="button" id="signClear">Limpar</button><button type="button" class="primary" id="signSave">Salvar assinatura</button></div><p id="signStatus" role="status"></p></section>';
+  $('signatureBody').innerHTML=signedDocumentHtml(p.document)+'<section id="signPad"><h3>Identificação e assinatura</h3><label>Nome de quem assina<input id="signName" maxlength="160" autocomplete="off"></label><div class="signTools"><button type="button" id="signFull" aria-label="Abrir assinatura em tela cheia">⛶ Assinar na horizontal</button></div><p class="signHint">Assine acima da linha. <span id="signRotateHint"></span></p><div class="signBoard"><canvas id="signCanvas" width="1000" height="400" aria-label="Área para assinatura manuscrita"></canvas></div><label class="signatureAccept"><input id="signAccept" type="checkbox"> Li o documento e confirmo o aceite acima. Concordo com o armazenamento da assinatura junto à OS.</label><div class="signActions"><button type="button" id="signClear">Limpar</button><button type="button" class="primary" id="signSave">Salvar assinatura</button></div><p id="signStatus" role="status"></p></section>';
   const canvas=$('signCanvas'),ctx=canvas.getContext('2d'),strokes=[];let active=null,line=null,count=0,busy=false,requestId=null,lastPayload=null;
   function draw(){ctx.clearRect(0,0,1000,400);ctx.save();ctx.strokeStyle='#a3aab5';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(50,310);ctx.lineTo(950,310);ctx.stroke();ctx.restore();ctx.strokeStyle='#172033';ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';for(const l of strokes){ctx.beginPath();ctx.moveTo(...l[0]);for(const pt of l.slice(1))ctx.lineTo(...pt);ctx.stroke()}}
   function point(e){const b=canvas.getBoundingClientRect();return [Math.max(0,Math.min(1000,Math.round((e.clientX-b.left)*1000/b.width))),Math.max(0,Math.min(400,Math.round((e.clientY-b.top)*400/b.height)))]}
@@ -38,7 +55,7 @@ async function showSignatureCapture(id,kind){
   canvas.onpointerdown=e=>{if(busy||active!==null||strokes.length>=100||count>=2400||e.button!==0)return;e.preventDefault();active=e.pointerId;line=[point(e)];strokes.push(line);count++;canvas.setPointerCapture(active)};
   canvas.onpointermove=e=>{if(active!==e.pointerId||count>=2400)return;e.preventDefault();const pt=point(e),last=line[line.length-1];if(Math.hypot(pt[0]-last[0],pt[1]-last[1])<2)return;line.push(pt);count++;draw()};
   const full=$('signFull');
-  full.onclick=()=>{if(busy||active!==null)return;const on=signatureDialog.classList.toggle('signatureFull');full.textContent=on?'Sair da tela cheia':'⛶ Tela cheia';full.setAttribute('aria-expanded',String(on));draw()};
+  full.onclick=()=>{if(busy||active!==null)return;const on=signatureDialog.classList.toggle('signatureFull');full.textContent=on?'Sair da tela cheia':'⛶ Assinar na horizontal';full.setAttribute('aria-expanded',String(on));if(on){signatureLandscape()}else{signatureReleaseRotation();$('signRotateHint').textContent=''}draw()};
   draw();
   canvas.onpointerup=end;canvas.onpointercancel=end;canvas.onlostpointercapture=end;
   $('signClear').onclick=()=>{if(busy)return;strokes.length=0;count=0;active=null;line=null;draw()};

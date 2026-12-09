@@ -130,3 +130,9 @@ Abra uma OS salva e sincronizada e escolha **Documentos assinados / assinatura d
 A coleta exige conexão e não comprova pagamento. É assinatura eletrônica manuscrita, sem certificado ICP-Brasil ou autenticação independente do signatário. O canhoto é documento de atendimento, não nota fiscal. Documentos assinados não entram no cache offline. Proteja os dados e inclua o banco nos backups.
 
 A área de assinatura pode ser ampliada para tela cheia, mantendo os traços, linha de referência e botões Limpar e Salvar. O formulário de clientes permite buscar um CPF válido exclusivamente nos cadastros da própria empresa e abrir o registro existente com nome e telefone. Não consulta bases externas nem retorna dados de pessoas ainda não cadastradas.
+
+## Atualização pelo menu Administração
+
+O administrador pode enviar um ZIP oficial de atualização assinado. O proprietário da hospedagem precisa ativar o atualizador uma única vez, configurar sua senha própria e o processador de pacotes. Consulte [o guia do atualizador](tools/UPDATES.md). O ZIP de instalação completa não é um ZIP de atualização. O atualizador confere a assinatura, os hashes, a edição e a versão e guarda backup do código, preservando .env, banco e anexos. Sincronize todos os dispositivos e faça backup do banco antes de atualizar. A hospedagem precisa permitir Python 3, OpenSSL e PHP CLI, além de SSH ou cron para processar a fila.
+
+A assinatura do cliente pode abrir a tela cheia e solicitar orientação horizontal ao navegador. Se o navegador não aceitar o bloqueio de orientação, vire o celular manualmente. A orientação é liberada ao sair da área de assinatura.
