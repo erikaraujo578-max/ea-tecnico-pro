@@ -14,8 +14,8 @@ function handleOrders($route,$method,$u,$b):never{
    if($type==='empresa')$w['empresa']=$clean;
    else{
     $idx=null;foreach($w[$type] as $i=>$old)if($old['id']===($item['id']??null))$idx=$i;
-    if(!empty($b['excluir'])){if($idx===null)err('Registro inexistente.',404);if($type==='estoque'){$p=$w[$type][$idx];$before=stockMilli(($p['quantidade']??'')===''?'0':$p['quantidade']);if($before)stockRecord($s,$u,$p,$before,0,'Exclusão do cadastro','ajuste');}array_splice($w[$type],$idx,1);}
-    else{if($clean['nome']==='')err('Informe o nome.');if(in_array($type,['estoque','servicos'],true))$clean['unidade']=catalogUnit($clean['unidade']);if(in_array($type,['estoque','servicos'],true)&&$clean['precoPrazo']==='')$clean['precoPrazo']=$clean['preco'];foreach(['valor','preco','precoPrazo','custo','quantidade'] as $k)if(isset($clean[$k]))money($clean[$k]);$clean['id']=$idx===null?uid():$w[$type][$idx]['id'];
+    if(!empty($b['excluir'])){if($type==='clientes')err('Use Remover cliente na ficha para preservar o histórico.',409);if($idx===null)err('Registro inexistente.',404);if($type==='estoque'){$p=$w[$type][$idx];$before=stockMilli(($p['quantidade']??'')===''?'0':$p['quantidade']);if($before)stockRecord($s,$u,$p,$before,0,'Exclusão do cadastro','ajuste');}array_splice($w[$type],$idx,1);}
+    else{if($type==='clientes'&&$idx!==null&&!empty($w[$type][$idx]['archivedAt']))err('Restaure o cliente antes de editar.',409);if($clean['nome']==='')err('Informe o nome.');if(in_array($type,['estoque','servicos'],true))$clean['unidade']=catalogUnit($clean['unidade']);if(in_array($type,['estoque','servicos'],true)&&$clean['precoPrazo']==='')$clean['precoPrazo']=$clean['preco'];foreach(['valor','preco','precoPrazo','custo','quantidade'] as $k)if(isset($clean[$k]))money($clean[$k]);$clean['id']=$idx===null?uid():$w[$type][$idx]['id'];
      if($type==='clientes'&&isset($item['localizacao'])){$g=$item['localizacao'];if(!is_array($g)||!is_numeric($g['lat']??null)||!is_numeric($g['lng']??null)||!is_finite((float)$g['lat'])||!is_finite((float)$g['lng'])||abs($g['lat'])>90||abs($g['lng'])>180)err('GPS inválido.');$precision=$g['precisao']??null;if($precision!==null&&(!is_numeric($precision)||!is_finite((float)$precision)||(float)$precision<0))err('Precisão GPS inválida.');$clean['localizacao']=['lat'=>(float)$g['lat'],'lng'=>(float)$g['lng'],'precisao'=>$precision===null?null:(float)$precision,'quando'=>now()];}
      elseif($type==='clientes'&&$idx!==null&&$clean['endereco']===$w[$type][$idx]['endereco']&&!array_key_exists('localizacao',$item))$clean['localizacao']=$w[$type][$idx]['localizacao']??null;
      if($type==='estoque'){
@@ -41,7 +41,7 @@ function handleOrders($route,$method,$u,$b):never{
   foreach(explode(' ','cliente contato servico tecnico data valor situacao nota clienteId referencia condicoes informacoes relatorio tipo endereco equipamento marca modelo serie defeito diagnostico pecas garantia pagamento prioridade recebido custo inicio fim') as $k){$v=$b[$k]??$old[$k]??'';if(!is_string($v)||strlen($v)>2400)err('Campo inválido: '.$k);$r[$k]=trim($v);}
   if($r['cliente']===''||!in_array($r['situacao'],['Pendente','Aguardando aprovação','Aprovado','Em andamento','Aguardando pagamento','Concluído','Garantia','Cancelado','Agendada','Aberta','Concluída','Cancelada'],true))err('Cliente ou situação inválida.');
   if($u['role']==='technician')$r['tecnico']=$old['tecnico']??$u['name'];elseif(!$r['tecnico'])$r['tecnico']=$u['name'];
-  if($r['clienteId']!==''&&!in_array($r['clienteId'],array_column($s['ws']['clientes'],'id'),true))err('Cliente não localizado.',409);
+  clientCanAssign($s['ws']['clientes'],$r['clienteId'],(string)($old['clienteId']??''));
   $items=$b['itens']??$old['itens']??[];
   $mode=$b['precoModo']??$old['precoModo']??'vista';
   if(!in_array($mode,['vista','prazo'],true))err('Tabela de preço inválida.');
