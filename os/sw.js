@@ -1,8 +1,8 @@
 'use strict';
 const SCOPE=new URL(self.registration.scope).pathname;
 const PREFIX='eatech-os'+':'+SCOPE+':static-';
-const CACHE=PREFIX+'v84';
-const STATIC=['index.html','offline.html','scope.js?v=84','app.js?v=84','upgrade.js?v=84','clientes.js?v=84','billing.js?v=84','reports.js?v=84','storage.js?v=84','offline.js?v=84','signatures.js?v=84','updates.js?v=84','zxing.js?v=84','catalog-tools.js?v=84','label-tools.js?v=84','pwa.js?v=84','style.css?v=84','logo.svg?v=84','manifest.webmanifest?v=84','icon-180.png?v=84','icon-192.png?v=84','icon-512.png?v=84','icon-maskable-512.png?v=84','icon-192.png'].map(p=>SCOPE+p);
+const CACHE=PREFIX+'v85';
+const STATIC=['index.html','offline.html','scope.js?v=85','app.js?v=85','upgrade.js?v=85','clientes.js?v=85','billing.js?v=85','reports.js?v=85','storage.js?v=85','offline.js?v=85','signatures.js?v=85','updates.js?v=85','zxing.js?v=85','catalog-tools.js?v=85','label-tools.js?v=85','operations.js?v=85','pwa.js?v=85','style.css?v=85','logo.svg?v=85','manifest.webmanifest?v=85','icon-180.png?v=85','icon-192.png?v=85','icon-512.png?v=85','icon-maskable-512.png?v=85','icon-192.png'].map(p=>SCOPE+p);
 const allowed=new Set(STATIC);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC.map(u=>new Request(u,{cache:'reload',credentials:'omit'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const n of await caches.keys())if(n.startsWith(PREFIX)&&n!==CACHE)await caches.delete(n);await self.clients.claim()})()));

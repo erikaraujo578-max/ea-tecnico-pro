@@ -158,3 +158,7 @@ Na finalização a prazo em produção, informe a entrada já recebida por Pix o
 Administradores podem registrar recebimento integral presencial de cada boleto. A baixa oficial receiveInCash do Asaas é conciliada antes de registrar como pago. Boletos com valores alterados, juros ou descontos divergentes precisam ser conferidos diretamente no Asaas. Cancelar não significa receber. O histórico permanece salvo. Sandbox não altera o financeiro real. Notificações automáticas usam e-mail, SMS, WhatsApp e ligação em atraso conforme os contatos e as regras do Asaas. Para cobranças antigas, use Conferir / ativar avisos automáticos. Entrega e tarifas dependem do gateway.
 
 O canhoto comercial apresenta a entrada e os vencimentos dos boletos vinculados, quando disponíveis. Recibos e canhotos são documentos comerciais, sem valor de nota fiscal.
+
+## Central de atendimento e pós-venda
+
+A central reúne atendimentos de hoje, datas atrasadas, orçamentos aguardando aprovação, retornos vencidos ou previstos nos próximos sete dias, garantias a vencer nos próximos 30 dias e produtos com estoque abaixo ou igual ao limite definido na tela. O limite é temporário, não altera estoque. Na OS, Acompanhamento e garantia permite registrar retorno, data final da garantia informada e observação, com revisão e auditoria, preservando pagamentos e assinaturas. O retorno é lembrete interno, não reserva de agenda. O WhatsApp abre uma mensagem para envio manual. A central consulta a cópia offline; alterações exigem conexão e sincronização.
