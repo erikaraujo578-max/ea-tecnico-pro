@@ -57,7 +57,7 @@ function handleCatalogImport(string $method,array $u,array $b):never{
   $w=&$s['ws'];if(($b['rev']??null)!==$w['rev'])err('Catálogo alterado. Faça uma nova prévia.',409);
   $plan=csvCatalogPlan($w[$type],$incoming);
   if(count($w[$type])+count($plan['new'])>10000)err('Limite de catálogo atingido.',413);
-  foreach($plan['new'] as $r){$r['id']=uid();$w[$type][]=$r;}
+  foreach($plan['new'] as $r){$r['id']=uid();$w[$type][]=$r;if($type==='estoque'&&function_exists('stockRecord')){$n=stockMilli($r['quantidade']??'0');if($n)stockRecord($s,$u,$r,0,$n,'Importação CSV','ajuste');}}
   if($plan['new']){$w['rev']++;audit($s,$u,'Importou catálogo CSV',['tipo'=>$type,'adicionados'=>count($plan['new'])]);}
   return ['added'=>count($plan['new']),'skipped'=>$plan['skipped'],'rev'=>$w['rev']];
  }));

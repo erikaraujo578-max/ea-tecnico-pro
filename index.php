@@ -4,6 +4,7 @@ require __DIR__.'/app/db.php';
 require __DIR__.'/app/prices.php';
 require __DIR__.'/app/orders.php';
 require __DIR__.'/app/followup.php';
+require __DIR__.'/app/stock.php';
 require __DIR__.'/app/catalog.php';
 require __DIR__.'/app/immediate.php';
 require __DIR__.'/app/label.php';
@@ -66,6 +67,7 @@ try{
  if($route==='catalogo/etiqueta')handleLabel($method,$u,$b);
  if(in_array($route,['ordens/pix','ordens/pix/finalizar'],true))handleImmediate($route,$method,$u,$b);
  if($route==='catalogo/importar')handleCatalogImport($method,$u,$b);
+ if($route==='estoque/movimentos')handleStock($method,$u,$b);
  if($route==='ordens/acompanhamento')handleFollowup($method,$u,$b);
  if($route==='workspace'||str_starts_with($route,'ordens'))handleOrders($route,$method,$u,$b);
  if($route==='storage'||str_starts_with($route,'fotos/'))handlePhotos($route,$method,$u,$b,$raw);

@@ -162,3 +162,7 @@ O canhoto comercial apresenta a entrada e os vencimentos dos boletos vinculados,
 ## Central de atendimento e pós-venda
 
 A central reúne atendimentos de hoje, datas atrasadas, orçamentos aguardando aprovação, retornos vencidos ou previstos nos próximos sete dias, garantias a vencer nos próximos 30 dias e produtos com estoque abaixo ou igual ao limite definido na tela. O limite é temporário, não altera estoque. Na OS, Acompanhamento e garantia permite registrar retorno, data final da garantia informada e observação, com revisão e auditoria, preservando pagamentos e assinaturas. O retorno é lembrete interno, não reserva de agenda. O WhatsApp abre uma mensagem para envio manual. A central consulta a cópia offline; alterações exigem conexão e sincronização.
+
+## Movimentações de estoque
+
+Em Produtos e estoque, abra Movimentar estoque / histórico. Administradores online podem registrar entrada, saída, ajuste do saldo contado ou definir mínimo individual (padrão 3 na unidade cadastrada). Motivo obrigatório, quantidade com até três casas decimais, revisão do catálogo e proteção contra saldo negativo. Histórico dos últimos 1000 movimentos, com quantidade anterior/posterior, autor, data e motivo. Cadastro, edição, exclusão com saldo e importação CSV passam a registrar mudanças de quantidade. O histórico começa nesta atualização; dados antigos não são inventados. Movimentos são manuais, não vinculam automaticamente OS nem alteram cobranças. O painel de reposição usa mínimos por produto; a central de atendimento conserva seu filtro temporário independente.
